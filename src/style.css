@@ -230,3 +230,7 @@ html { scroll-behavior: smooth; }
 .toc-list a[aria-current] { color: var(--ink); }
 .toc-list a[aria-current]::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 4px; background: var(--ink); }
 .toc-list a[aria-current] .n { color: var(--muted); }
+
+/* ---------- coming soon: just the intro, one screen, no scroll ---------- */
+.is-soon, .is-soon body { overflow: hidden; }
+.hero.soon { height: 100vh; height: 100svh; }

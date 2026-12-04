@@ -124,6 +124,9 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
 }
 .gallery figure { margin: 0; overflow: hidden; background: #eeeeee; } /* square corners: only the cards are rounded */
 .gallery img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Artwork on a plain mat (icon systems, logos): whole, never cropped. */
+.gallery figure.fit-contain.is-shown { background: #fff; }
+.gallery figure.fit-contain img { object-fit: contain; padding: 8%; }
 /* Reveal: the picture is unmasked from one side (data-from) while it settles from a slight zoom.
    The mask is on the image, not the figure, so the figure stays visible to the IntersectionObserver. */
 @media (prefers-reduced-motion: no-preference) {

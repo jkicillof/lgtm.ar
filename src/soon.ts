@@ -5,6 +5,6 @@ document.documentElement.classList.add('is-soon');
 const app = document.getElementById('app')!;
 app.innerHTML = `
   <section class="hero soon" aria-label="Coming soon">
-    <div class="stage">${introHtml('<p>This doesn’t look great yet, but it will.</p>')}</div>
+    <div class="stage">${introHtml('<p>This doesn’t look good yet, but it will.</p>')}</div>
   </section>`;
 initIntro(app.querySelector<HTMLElement>('.stage')!);

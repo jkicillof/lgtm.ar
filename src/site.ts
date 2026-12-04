@@ -56,8 +56,8 @@ app.innerHTML = `
       </div>
       <div class="gallery">
         ${p.shots.map((s) => `
-          <figure data-from="${REVEAL_FROM[s.seed % REVEAL_FROM.length]}" style="grid-column:${s.start ? `${s.start} / span ${s.span}` : `span ${s.span}`}; aspect-ratio:${s.ratio}">
-            <img src="${art(s.seed, 800, Math.round(800 / ratio(s.ratio)))}" alt="" loading="lazy" />
+          <figure data-from="${REVEAL_FROM[s.seed % REVEAL_FROM.length]}"${s.fit ? ` class="fit-${s.fit}"` : ''} style="grid-column:${s.start ? `${s.start} / span ${s.span}` : `span ${s.span}`}; aspect-ratio:${s.ratio}">
+            <img src="${s.src ?? art(s.seed, 800, Math.round(800 / ratio(s.ratio)))}" alt="${s.alt ?? ''}" loading="lazy" />
           </figure>`).join('')}
       </div>
     </section>`).join('')}
@@ -82,7 +82,7 @@ function ratio(r: string) {
 function cardHtml(c: Card) {
   if (c.kind === 'photo') return `<img src="${c.src ?? art(c.seed, c.w * 2, c.h * 2)}" alt="" draggable="false" />`;
   if (c.kind === 'thumb') {
-    return `<img class="thumb" src="${art(c.seed, 400, 300)}" alt="" />
+    return `<img class="thumb" src="${c.src ?? art(c.seed, 400, 300)}" alt="" />
       <div class="txt"><span class="eyebrow">${c.eyebrow}</span><strong>${c.title}</strong><small>${c.text}</small></div>`;
   }
   if (c.big) return `<div class="txt big"><strong>${c.title}</strong><small>${c.text}</small></div>`;

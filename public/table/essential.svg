@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
+  <!-- Speed-bump road sign: "L’essentiel est invisible pour les yeux" (Le Petit Prince, in the original French). -->
+  <rect width="1254" height="1254" fill="#fecb00"/>
+  <!-- Diamond, with rounded corners -->
+  <rect x="327" y="263" width="616" height="616" rx="34" transform="rotate(45 635 571)"
+        fill="none" stroke="#111" stroke-width="22"/>
+  <!-- The bump -->
+  <path d="M342 562 H427 A278 278 0 0 1 837 562 H932 V643 H342 Z" fill="#111"/>
+  <text x="627" text-anchor="middle" fill="#111"
+        font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="64" letter-spacing="-1">
+    <tspan x="627" y="1135">L’essentiel est invisible pour les yeux</tspan>
+  </text>
+</svg>

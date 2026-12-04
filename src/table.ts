@@ -43,6 +43,9 @@ export class Table {
   private pointer: { x: number; y: number } | null = null;
   private vw = 0;
   private vh = 0;
+  /** A card being dragged by a finger, and where on the card it was picked up. */
+  private drag: { it: Item; ox: number; oy: number } | null = null;
+  private topZ = 0;
 
   constructor(
     private stage: HTMLElement,
@@ -75,6 +78,13 @@ export class Table {
     addEventListener('resize', () => { this.measure(); this.buildWalls(); });
     addEventListener('pointermove', (e) => this.brush(e));
     addEventListener('pointerleave', () => (this.pointer = null));
+    // Touch: a finger on a card picks it up and drags it (and flings it on release);
+    // a finger on the bare table scrolls the page as usual.
+    stage.addEventListener('touchstart', (e) => this.touchStart(e), { passive: false });
+    stage.addEventListener('touchmove', (e) => this.touchMove(e), { passive: false });
+    stage.addEventListener('touchend', () => (this.drag = null));
+    stage.addEventListener('touchcancel', () => (this.drag = null));
+    this.topZ = this.items.length;
   }
 
   /** 0 = resting on the table, 1 = all swept off-screen. */
@@ -139,6 +149,51 @@ export class Table {
     Composite.add(this.engine.world, body);
   }
 
+  /** Cards lying under (x, y), within `pad` px of their edges, topmost first. */
+  private hitsAt(x: number, y: number, pad: number) {
+    return this.items
+      .filter((it) => {
+        if (!it.body) return false;
+        const p = it.body.position;
+        const c = Math.cos(-it.body.angle), s = Math.sin(-it.body.angle);
+        const lx = (x - p.x) * c - (y - p.y) * s;
+        const ly = (x - p.x) * s + (y - p.y) * c;
+        return Math.abs(lx) < it.w / 2 + pad && Math.abs(ly) < it.h / 2 + pad;
+      })
+      .sort((a, b) => b.z - a.z);
+  }
+
+  private local(t: Touch) {
+    const r = this.stage.getBoundingClientRect();
+    return { x: t.clientX - r.left, y: t.clientY - r.top };
+  }
+
+  private touchStart(e: TouchEvent) {
+    if (e.touches.length !== 1 || this.progress > 0.02) return;
+    const { x, y } = this.local(e.touches[0]);
+    const it = this.hitsAt(x, y, 0)[0];
+    if (!it?.body) return;
+    e.preventDefault(); // this touch moves the card, not the page
+    const p = it.body.position;
+    this.drag = { it, ox: p.x - x, oy: p.y - y };
+    // The picked-up card comes to the top of the pile.
+    it.z = ++this.topZ;
+    it.el.style.zIndex = String(it.z);
+  }
+
+  private touchMove(e: TouchEvent) {
+    if (!this.drag) return;
+    e.preventDefault();
+    const { it, ox, oy } = this.drag;
+    const b = it.body!;
+    const { x, y } = this.local(e.touches[0]);
+    const tx = clamp(x + ox, 0, this.vw), ty = clamp(y + oy, 0, this.vh);
+    const vx = tx - b.position.x, vy = ty - b.position.y;
+    Body.setPosition(b, { x: tx, y: ty });
+    // Carry the finger's speed, so the card shoves the ones it hits and keeps sliding when let go.
+    Body.setVelocity(b, { x: clamp(vx, -40, 40), y: clamp(vy, -40, 40) });
+  }
+
   /** The pointer brushes across the cards it touches, topmost ones most. */
   private brush(e: PointerEvent) {
     if (e.pointerType === 'touch') return; // on touch screens a drag is a scroll
@@ -153,16 +208,7 @@ export class Table {
     const dx = x - prev.x;
     const dy = y - prev.y;
     if (Math.abs(dx) + Math.abs(dy) < 0.5) return;
-    const hits = this.items
-      .filter((it) => {
-        if (!it.body) return false;
-        const p = it.body.position;
-        const c = Math.cos(-it.body.angle), s = Math.sin(-it.body.angle);
-        const lx = (x - p.x) * c - (y - p.y) * s;
-        const ly = (x - p.x) * s + (y - p.y) * c;
-        return Math.abs(lx) < it.w / 2 + 6 && Math.abs(ly) < it.h / 2 + 6;
-      })
-      .sort((a, b) => b.z - a.z);
+    const hits = this.hitsAt(x, y, 6);
     hits.forEach((it, k) => {
       const b = it.body!;
       const f = 0.38 * Math.pow(0.45, k);

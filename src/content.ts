@@ -100,7 +100,7 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
     { src: '/projects/cepheid/screen-01.webp', ratio: '1270 / 1021', span: 6, alt: 'Home: system performance by cartridge type, compared with other laboratories' },
     { src: '/projects/cepheid/screen-02.webp', ratio: '1190 / 1883', span: 3, alt: 'Test analysis: a dashboard where every demographics table filters the rest' },
     { src: '/projects/cepheid/screen-03.webp', ratio: '1190 / 1473', span: 3, alt: 'Test correlation: a scatterplot matrix comparing diseases' },
-    { src: '/projects/cepheid/icons.svg', ratio: '493 / 361', span: 4, start: 2, fit: 'contain', alt: 'The icon system, drawn on a keyline grid' },
+    { src: '/projects/cepheid/icons.svg', ratio: '493 / 361', span: 4, fit: 'contain', alt: 'The icon system, drawn on a keyline grid' },
     { src: '/projects/cepheid/screen-04.webp', ratio: '1190 / 943', span: 3, alt: 'Labs: where the laboratories are, on a map' },
     { src: '/projects/cepheid/screen-05.webp', ratio: '1190 / 1113', span: 3, alt: 'Sharing request: asking another organization for access to its results' },
   ],

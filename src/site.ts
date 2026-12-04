@@ -3,6 +3,7 @@ import { art, rng } from './art';
 import { makeCards, PROJECTS, type Card } from './content';
 import { introHtml, initIntro } from './intro';
 import { Table } from './table';
+import { initZoom } from './zoom';
 import MENU_ICON from './icons/menu-open.svg?raw';
 import CLOSE_ICON from './icons/close.svg?raw';
 
@@ -56,9 +57,12 @@ app.innerHTML = `
       </div>
       <div class="gallery">
         ${p.shots.map((s) => `
-          <figure data-from="${REVEAL_FROM[s.seed % REVEAL_FROM.length]}"${s.fit ? ` class="fit-${s.fit}"` : ''} style="grid-column:${s.start ? `${s.start} / span ${s.span}` : `span ${s.span}`}; aspect-ratio:${s.ratio}">
+          <div class="shot" data-zoom tabindex="0" role="button" aria-label="Zoom${s.alt ? `: ${s.alt}` : ''}"
+            data-zoom-gallery="${p.id}" data-zoom-title="${p.title}" data-zoom-size="${s.ratio.replace(/\s*\/\s*/, 'x')}"
+            style="grid-column:${s.start ? `${s.start} / span ${s.span}` : `span ${s.span}`}; aspect-ratio:${s.ratio}">
+          <figure data-from="${REVEAL_FROM[s.seed % REVEAL_FROM.length]}"${s.fit ? ` class="fit-${s.fit}"` : ''}>
             <img src="${s.src ?? art(s.seed, 800, Math.round(800 / ratio(s.ratio)))}" alt="${s.alt ?? ''}" loading="lazy" />
-          </figure>`).join('')}
+          </figure></div>`).join('')}
       </div>
     </section>`).join('')}
 
@@ -67,8 +71,7 @@ app.innerHTML = `
     <a class="big" href="mailto:${EMAIL}">${EMAIL}</a>
     <a class="big" href="${WHATSAPP}" target="_blank" rel="noopener">${PHONE}</a>
     <div class="where">
-      <span>Based in Buenos Aires</span>
-      <span><time class="clock">--:--:--</time> <span class="tz"></span></span>
+      <span>Based in Buenos Aires · <time class="clock">--:--:--</time> <span class="tz"></span></span>
     </div>
   </footer>
 `;
@@ -128,8 +131,13 @@ function frame(now: number) {
 requestAnimationFrame(frame);
 
 // ---------- project titles slide in as their section arrives ----------
+// Only once: on the way out they don't fade, they just scroll away as the next section's title takes over.
 const io = new IntersectionObserver(
-  (entries) => entries.forEach((e) => e.target.classList.toggle('is-in', e.isIntersecting)),
+  (entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('is-in');
+    io.unobserve(e.target);
+  }),
   { rootMargin: '-35% 0px -35% 0px' },
 );
 app.querySelectorAll('.project').forEach((s) => io.observe(s));
@@ -145,7 +153,7 @@ function tick() {
   clock.textContent = timeFmt.format(now);
   clock.dateTime = now.toISOString();
   const off = zoneFmt.formatToParts(now).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT-3';
-  tz.textContent = `${off} · ART`;
+  tz.textContent = off;
 }
 tick();
 setInterval(tick, 1000);
@@ -164,6 +172,9 @@ tocBtn.addEventListener('click', () => setTocOpen(!toc.classList.contains('is-op
 tocLinks.forEach((a) => a.addEventListener('click', () => { setTocOpen(false); tocBtn.blur(); }));
 document.addEventListener('click', (e) => { if (!toc.contains(e.target as Node)) setTocOpen(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setTocOpen(false); });
+// Scrolling the page or resizing the window closes it too (the list's own scrolling doesn't reach the window).
+addEventListener('scroll', () => setTocOpen(false), { passive: true });
+addEventListener('resize', () => setTocOpen(false));
 
 // Keep the current item in view inside the index: if it's above or below the list's visible part,
 // scroll the list (only the list, never the page) to centre it.
@@ -202,7 +213,11 @@ const reveal = new IntersectionObserver(
   }),
   { rootMargin: '0px 0px -12% 0px', threshold: 0.05 },
 );
-app.querySelectorAll('.gallery figure').forEach((f) => reveal.observe(f));
+// The grid cell is observed, not the figure: a fully masked figure never counts as intersecting.
+app.querySelectorAll('.gallery .shot').forEach((f) => reveal.observe(f));
 
 // ---------- intro ----------
 initIntro(stage);
+
+// ---------- picture zoom ----------
+initZoom(app);

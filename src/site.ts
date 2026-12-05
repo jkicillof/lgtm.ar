@@ -37,7 +37,8 @@ app.innerHTML = `
     <div class="stage">
       ${introHtml(`
           <p>I’m Jonathan Kicillof, a designer and front-end developer based in Buenos Aires. I work mostly on interaction design, front-end, data visualization, icons and illustration. I enjoy finding elegant solutions to complex problems, usually in flip-flops.</p>
-          <p>I’ve been teaching design at university since 2006, which keeps me explaining my decisions out loud and learning from people who see things differently.</p>
+          <p>Most of the work below I did at <a href="https://manas.tech" target="_blank" rel="noopener">Manas.Tech</a>, as art director.</p>
+          <p>I’ve also been teaching design at university since 2006, which keeps me explaining my decisions out loud and learning from people who see things differently.</p>
         `)}
       <div class="cards" aria-hidden="true"></div>
       <p class="hint" aria-hidden="true">Scroll</p>
@@ -58,11 +59,11 @@ app.innerHTML = `
       <div class="gallery">
         ${p.shots.map((s) => `
           <div class="shot" data-zoom tabindex="0" role="button" aria-label="Zoom${s.alt ? `: ${s.alt}` : ''}"
-            data-zoom-gallery="${p.id}" data-zoom-title="${p.title}" data-zoom-size="${s.ratio.replace(/\s*\/\s*/, 'x')}"
+            data-zoom-gallery="${p.id}" data-zoom-title="${p.title}" data-zoom-size="${s.size ?? s.ratio.replace(/\s*\/\s*/, 'x')}"${s.size ? ' data-zoom-px' : ''}${s.stack ? ` data-zoom-stack="${s.stack.join(' ')}"` : ''}
             style="grid-column:${s.start ? `${s.start} / span ${s.span}` : `span ${s.span}`}; aspect-ratio:${s.ratio}">
-          <figure data-from="${REVEAL_FROM[s.seed % REVEAL_FROM.length]}"${s.fit ? ` class="fit-${s.fit}"` : ''}>
+          ${s.stack ? stackHtml(s.stack, s.seed) : `<figure data-from="${REVEAL_FROM[s.seed % REVEAL_FROM.length]}"${s.fit ? ` class="fit-${s.fit}"` : ''}>
             <img src="${s.src ?? art(s.seed, 800, Math.round(800 / ratio(s.ratio)))}" alt="${s.alt ?? ''}" loading="lazy" />
-          </figure></div>`).join('')}
+          </figure>`}</div>`).join('')}
       </div>
     </section>`).join('')}
 
@@ -73,8 +74,24 @@ app.innerHTML = `
     <div class="where">
       <span>Based in Buenos Aires · <time class="clock">--:--:--</time> <span class="tz"></span></span>
     </div>
+    <p class="credit">Project screens from <a href="https://manas.tech" target="_blank" rel="noopener">Manas.Tech</a>, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a></p>
   </footer>
 `;
+
+/**
+ * A pile of prints: the first three pictures, the first one on top. The one at the bottom sits
+ * square in the frame like any other picture; the two above it are a little askew.
+ * The zoom opens at the top one, which is also the first of the pile.
+ */
+function stackHtml(srcs: string[], seed: number) {
+  const jitter = (max: number) => (Math.random() * 2 - 1) * max;
+  const tilt = (k: number) => (k % 2 ? 1 : -1) * (2 + Math.random() * 2.5); // alternate sides, 2–4.5°
+  const cards = srcs.slice(0, 3).reverse(); // drawn bottom first
+  return `<figure class="stack" data-from="${REVEAL_FROM[seed % REVEAL_FROM.length]}">
+    ${cards.map((src, k) => `<img src="${src}" alt="" loading="lazy"
+      style="--r:${k ? tilt(k).toFixed(1) : 0}deg; --x:${k ? jitter(2.5).toFixed(1) : 0}%; --y:${k ? jitter(2.5).toFixed(1) : 0}%" />`).join('')}
+  </figure>`;
+}
 
 function ratio(r: string) {
   const [a, b] = r.split('/').map(Number);

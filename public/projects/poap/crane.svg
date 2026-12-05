@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-17.00 -13.00 300 156"><!-- POAP illustration, by Jonathan Kicillof --><defs>
+    <style>
+      .cls-1, .cls-2, .cls-3, .cls-4, .cls-5, .cls-6, .cls-7, .cls-8, .cls-9 {
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: .75px;
+      }
+
+      .cls-1, .cls-2, .cls-4, .cls-5, .cls-8, .cls-9 {
+        stroke: #6b69ae;
+      }
+
+      .cls-1, .cls-6 {
+        fill: #6eb7e5;
+      }
+
+      .cls-2 {
+        fill: #63c4b4;
+      }
+
+      .cls-3, .cls-5 {
+        fill: none;
+      }
+
+      .cls-3, .cls-6, .cls-7 {
+        stroke: #ddd7eb;
+      }
+
+      .cls-4 {
+        fill: #ffc906;
+      }
+
+      .cls-7, .cls-8 {
+        fill: #fff;
+      }
+
+      .cls-10 {
+        fill: #6b69ae;
+        font-family: Comfortaa, Quicksand, "Arial Rounded MT Bold", sans-serif;
+        font-size: 13.97px;
+        font-weight: 500;
+      }
+
+      .cls-11 {
+        letter-spacing: -.02em;
+      }
+
+      .cls-9 {
+        fill: #f28599;
+      }
+    </style>
+  </defs>
+  <g><g>
+      <g>
+        <polygon class="cls-7" points="196.04 66.65 196.04 64.51 191.43 64.51 191.43 62.36 176.23 62.36 176.23 64.51 167.15 64.51 167.15 66.65 164.32 66.65 164.32 67.72 165.62 67.72 165.62 85.44 197.57 85.44 197.57 67.72 198.87 67.72 198.87 66.65 196.04 66.65" />
+        <polygon class="cls-7" points="156.34 75.52 156.34 72.74 122.27 72.74 122.27 75.52 120.46 75.52 120.46 77.36 122.27 77.36 122.27 92.05 156.34 92.05 156.34 77.36 158.15 77.36 158.15 75.52 156.34 75.52" />
+        <rect class="cls-7" x="97.72" y="92.05" width="38.22" height="37.64" />
+        <rect class="cls-7" x="135.94" y="81.5" width="42.31" height="48.19" />
+        <rect class="cls-7" x="178.25" y="85.55" width="26.37" height="44.14" />
+        <rect class="cls-7" x="57.04" y="65.44" width="39.12" height="4.56" />
+        <rect class="cls-7" x="57.04" y="72.74" width="39.12" height="28.43" />
+        <rect class="cls-7" x="57.04" y="108.96" width="39.12" height="20.73" />
+        <rect class="cls-7" x="55.47" y="70" width="42.25" height="2.74" />
+        <rect class="cls-7" x="57.04" y="101.17" width="39.12" height="2.74" />
+        <rect class="cls-7" x="57.04" y="103.91" width="39.12" height="5.06" />
+        <rect class="cls-7" x="84.8" y="116.17" width="6.79" height="13.53" />
+        <rect class="cls-7" x="66.37" y="116.17" width="16.57" height="9.19" />
+        <rect class="cls-7" x="66.37" y="110.31" width="25.22" height="4.07" />
+        <rect class="cls-7" x="59.96" y="76.33" width="3.94" height="3.94" />
+        <rect class="cls-7" x="59.96" y="81.5" width="3.94" height="3.94" />
+        <rect class="cls-7" x="69.92" y="76.33" width="3.94" height="3.94" />
+        <rect class="cls-7" x="69.92" y="81.5" width="3.94" height="3.94" />
+        <rect class="cls-7" x="75.1" y="76.33" width="3.94" height="3.94" />
+        <rect class="cls-7" x="75.1" y="81.5" width="3.94" height="3.94" />
+        <rect class="cls-7" x="85.06" y="76.33" width="3.94" height="3.94" />
+        <rect class="cls-7" x="85.06" y="81.5" width="3.94" height="3.94" />
+        <rect class="cls-7" x="142.28" y="92.14" width="3.94" height="3.94" />
+        <rect class="cls-7" x="142.28" y="97.31" width="3.94" height="3.94" />
+        <rect class="cls-7" x="150.76" y="92.14" width="3.94" height="3.94" />
+        <rect class="cls-7" x="150.76" y="97.31" width="3.94" height="3.94" />
+        <rect class="cls-7" x="159.24" y="92.14" width="3.94" height="3.94" />
+        <rect class="cls-7" x="159.24" y="97.31" width="3.94" height="3.94" />
+        <rect class="cls-7" x="167.71" y="92.14" width="3.94" height="3.94" />
+        <rect class="cls-7" x="167.71" y="97.31" width="3.94" height="3.94" />
+        <rect class="cls-7" x="183.32" y="92.14" width="3.94" height="3.94" />
+        <rect class="cls-7" x="183.32" y="97.31" width="3.94" height="3.94" />
+        <rect class="cls-7" x="189.46" y="92.14" width="3.94" height="3.94" />
+        <rect class="cls-7" x="189.46" y="97.31" width="3.94" height="3.94" />
+        <rect class="cls-7" x="195.6" y="92.14" width="3.94" height="3.94" />
+        <rect class="cls-7" x="195.6" y="97.31" width="3.94" height="3.94" />
+        <rect class="cls-7" x="59.96" y="92.05" width="3.94" height="3.94" />
+        <rect class="cls-7" x="59.96" y="97.23" width="3.94" height="3.94" />
+        <rect class="cls-7" x="69.92" y="92.05" width="3.94" height="3.94" />
+        <rect class="cls-7" x="69.92" y="97.23" width="3.94" height="3.94" />
+        <rect class="cls-7" x="75.1" y="92.05" width="3.94" height="3.94" />
+        <rect class="cls-7" x="75.1" y="97.23" width="3.94" height="3.94" />
+        <rect class="cls-7" x="85.06" y="92.05" width="3.94" height="3.94" />
+        <rect class="cls-7" x="85.06" y="97.23" width="3.94" height="3.94" />
+        <rect class="cls-7" x="100.48" y="104.91" width="32.69" height="9.47" />
+        <line class="cls-7" x1="102.82" y1="114.38" x2="102.82" y2="104.91" />
+        <line class="cls-7" x1="105.15" y1="114.38" x2="105.15" y2="104.91" />
+        <line class="cls-7" x1="107.49" y1="114.38" x2="107.49" y2="104.91" />
+        <line class="cls-7" x1="109.82" y1="114.38" x2="109.82" y2="104.91" />
+        <line class="cls-7" x1="112.16" y1="114.38" x2="112.16" y2="104.91" />
+        <line class="cls-7" x1="114.49" y1="114.38" x2="114.49" y2="104.91" />
+        <line class="cls-7" x1="116.83" y1="114.38" x2="116.83" y2="104.91" />
+        <line class="cls-7" x1="119.16" y1="114.38" x2="119.16" y2="104.91" />
+        <line class="cls-7" x1="121.5" y1="114.38" x2="121.5" y2="104.91" />
+        <line class="cls-7" x1="123.83" y1="114.38" x2="123.83" y2="104.91" />
+        <line class="cls-7" x1="126.17" y1="114.38" x2="126.17" y2="104.91" />
+        <line class="cls-7" x1="128.51" y1="114.38" x2="128.51" y2="104.91" />
+        <line class="cls-7" x1="130.84" y1="114.38" x2="130.84" y2="104.91" />
+        <rect class="cls-7" x="100.48" y="114.38" width="32.69" height="1.78" />
+        <rect class="cls-7" x="105.88" y="116.17" width="8.13" height="13.53" />
+        <rect class="cls-7" x="115.1" y="116.17" width="18.08" height="9.74" />
+        <rect class="cls-7" x="135.94" y="85.55" width="42.31" height="1.4" />
+        <rect class="cls-7" x="135.94" y="106.44" width="42.31" height="1.4" />
+        <rect class="cls-7" x="178.25" y="107.84" width="26.37" height="2.47" />
+        <rect class="cls-7" x="141.11" y="113.67" width="15.98" height="10.41" />
+        <rect class="cls-7" x="159.14" y="113.67" width="6.48" height="16.02" />
+        <rect class="cls-7" x="169.75" y="113.67" width="6.48" height="16.02" />
+        <rect class="cls-7" x="182.05" y="115.27" width="6.48" height="14.42" />
+        <rect class="cls-7" x="191.24" y="115.27" width="11.52" height="8.81" />
+        <rect class="cls-7" x="182.05" y="111.67" width="6.48" height="2" />
+        <rect class="cls-7" x="180.81" y="83.75" width="21.24" height="1.81" />
+        <rect class="cls-7" x="125.37" y="45.86" width="27.88" height="21.87" />
+        <line class="cls-7" x1="127.81" y1="67.72" x2="127.81" y2="72.74" />
+        <line class="cls-7" x1="130.2" y1="67.72" x2="130.2" y2="72.74" />
+        <line class="cls-7" x1="150.8" y1="67.72" x2="150.8" y2="72.74" />
+        <line class="cls-7" x1="148.41" y1="67.72" x2="148.41" y2="72.74" />
+        <line class="cls-7" x1="138.11" y1="67.72" x2="138.11" y2="72.74" />
+        <line class="cls-7" x1="140.5" y1="67.72" x2="140.5" y2="72.74" />
+      </g>
+      <g>
+        <line class="cls-7" x1="173.48" y1="44.77" x2="173.48" y2="72.08" />
+        <polygon class="cls-7" points="30.15 13.1 48.63 13.1 48.63 25.86 48.63 37.98 21.83 37.98 21.83 25.86 30.15 13.1" />
+        <polygon class="cls-7" points="36.33 25.86 24.35 25.86 31.42 15.02 36.33 15.02 36.33 25.86" />
+        <rect class="cls-7" x="40.16" y="15.02" width="6.55" height="10.84" transform="translate(86.88 40.88) rotate(-180)" />
+        <line class="cls-6" x1="40.16" y1="27.79" x2="46.72" y2="27.79" />
+        <rect class="cls-7" x="48.63" y="13.1" width="3.32" height="5.91" transform="translate(100.58 32.11) rotate(-180)" />
+        <rect class="cls-7" x="29.14" y="37.98" width="22.81" height="5.91" transform="translate(81.09 81.87) rotate(-180)" />
+        <rect class="cls-3" x="48.63" y="23.13" width="128.71" height="10.73" transform="translate(225.97 56.99) rotate(-180)" />
+        <polyline class="cls-3" points="48.63 33.86 59.36 23.13 70.08 33.86" />
+        <polyline class="cls-3" points=".38 33.86 11.1 23.13 21.83 33.86" />
+        <polyline class="cls-3" points="91.54 33.86 80.81 23.13 70.08 33.86" />
+        <polyline class="cls-3" points="91.54 33.86 102.26 23.13 112.99 33.86" />
+        <polyline class="cls-3" points="134.44 33.86 123.71 23.13 112.99 33.86" />
+        <polyline class="cls-3" points="134.44 33.86 145.16 23.13 155.89 33.86" />
+        <polyline class="cls-3" points="177.34 33.86 166.62 23.13 155.89 33.86" />
+        <polygon class="cls-7" points="168.36 33.86 177.34 33.86 174.97 37.49 168.36 37.49 168.36 33.86" />
+        <rect class="cls-7" x="171.99" y="37.49" width="2.98" height="5.82" transform="translate(346.96 80.8) rotate(-180)" />
+        <rect class="cls-7" x="171.99" y="43.31" width="2.98" height="2.91" transform="translate(346.96 89.53) rotate(-180)" />
+        <polygon class="cls-3" points="42.6 .38 36.24 .38 33.06 13.1 45.79 13.1 42.6 .38" />
+        <line class="cls-7" x1="123.71" y1="23.13" x2="42.6" y2=".38" />
+        <polyline class="cls-3" points="36.24 .38 .38 23.13 23.61 23.13" />
+        <polyline class="cls-3" points="21.83 33.86 .38 33.86 .38 23.13" />
+        <rect class="cls-3" x="-3.48" y="81.43" width="85.81" height="10.73" transform="translate(-47.37 126.21) rotate(-90)" />
+        <line class="cls-3" x1="44.79" y1="129.69" x2="21.5" y2="129.69" />
+        <line class="cls-3" x1="44.79" y1="108.24" x2="34.06" y2="108.24" />
+        <line class="cls-3" x1="44.79" y1="86.79" x2="34.06" y2="86.79" />
+        <line class="cls-3" x1="44.79" y1="65.34" x2="34.06" y2="65.34" />
+        <line class="cls-6" x1="47.31" y1="43.89" x2="47.31" y2="129.69" />
+        <polyline class="cls-3" points="34.06 43.89 44.79 54.61 34.06 65.34" />
+        <polyline class="cls-3" points="34.06 86.79 44.79 76.06 34.06 65.34" />
+        <polyline class="cls-3" points="45.79 13.1 34.65 6.9 42.6 .38" />
+        <polyline class="cls-3" points="34.06 108.24 44.79 97.52 34.06 86.79" />
+        <polyline class="cls-3" points="34.06 129.69 44.79 118.97 34.06 108.24" />
+        <rect class="cls-7" x="169.01" y="68.6" width="8.95" height="8.73" transform="translate(244.55 247.24) rotate(-135)" />
+        <line class="cls-3" x1="34.65" y1="6.9" x2="44.23" y2="6.9" />
+      </g>
+      <g>
+        <polyline class="cls-5" points="137.2 2.66 218.67 44.97 269.21 74.15" />
+        <polyline class="cls-2" points="133.68 8.76 132.39 3.95 137.2 2.66" />
+        <polyline class="cls-2" points="212.73 44.61 220 42.66 221.95 49.93" />
+        <g>
+          <rect class="cls-8" x="158.13" y="110.92" width="111.08" height="10.97" />
+          <polygon class="cls-2" points="269.21 121.89 162.21 121.89 168.17 115.15 269.21 115.15 269.21 121.89" />
+          <path class="cls-4" d="M183.44,116.28h21.82v4.77c0,2.04-1.66,3.7-3.7,3.7h-14.42c-2.04,0-3.7-1.66-3.7-3.7v-4.77h0Z" />
+          <line class="cls-8" x1="187.97" y1="121.89" x2="195.71" y2="121.89" />
+          <path class="cls-4" d="M242.09,116.28h10.91v4.77c0,2.04-1.66,3.7-3.7,3.7h-3.51c-2.04,0-3.7-1.66-3.7-3.7v-4.77h0Z" />
+          <line class="cls-8" x1="245.21" y1="121.89" x2="249.88" y2="121.89" />
+          <circle class="cls-1" cx="215.25" cy="123.63" r="5.91" />
+          <rect class="cls-5" x="212.54" y="120.92" width="5.42" height="5.42" />
+          <circle class="cls-1" cx="231.62" cy="123.63" r="5.91" />
+          <rect class="cls-5" x="228.91" y="120.92" width="5.42" height="5.42" />
+          <circle class="cls-1" cx="262.12" cy="123.63" r="5.91" />
+          <rect class="cls-5" x="259.41" y="120.92" width="5.42" height="5.42" />
+          <circle class="cls-1" cx="174.08" cy="123.63" r="5.91" />
+          <rect class="cls-5" x="171.37" y="120.92" width="5.42" height="5.42" />
+          <line class="cls-5" x1="232.98" y1="124.66" x2="230.27" y2="124.66" />
+          <line class="cls-5" x1="175.44" y1="124.66" x2="172.73" y2="124.66" />
+          <line class="cls-2" x1="174.08" y1="129.55" x2="141.25" y2="129.55" />
+          <line class="cls-2" x1="245.21" y1="129.55" x2="200.98" y2="129.55" />
+          <rect class="cls-8" x="158.13" y="106.75" width="41.61" height="4.17" />
+          <polygon class="cls-8" points="199.74 106.75 158.13 106.75 169.1 89.92 199.74 89.92 199.74 106.75" />
+          <polygon class="cls-1" points="176.15 106.75 161.46 106.75 170.78 92.45 176.15 92.45 176.15 106.75" />
+          <rect class="cls-1" x="179.8" y="92.45" width="8.13" height="14.3" />
+          <line class="cls-8" x1="181.83" y1="94.98" x2="185.89" y2="94.98" />
+          <line class="cls-8" x1="179.8" y1="108.83" x2="187.93" y2="108.83" />
+          <rect class="cls-1" x="190.57" y="92.45" width="5.14" height="20.66" />
+          <line class="cls-8" x1="159.82" y1="119.37" x2="162.21" y2="119.37" />
+          <line class="cls-8" x1="224.61" y1="112" x2="226.78" y2="114.16" />
+          <rect class="cls-8" x="199.74" y="89.92" width="2.48" height="21" />
+          <rect class="cls-8" x="205.26" y="106.75" width="63.96" height="4.17" />
+          <line class="cls-8" x1="250.79" y1="108.43" x2="269.21" y2="108.43" />
+          <rect class="cls-4" x="205.57" y="94.13" width="12.62" height="12.62" />
+          <rect class="cls-1" x="205.57" y="81.51" width="12.62" height="12.62" />
+          <rect class="cls-9" x="218.18" y="94.13" width="12.62" height="12.62" />
+          <rect class="cls-1" x="215.66" y="68.9" width="12.62" height="12.62" />
+          <rect class="cls-4" x="230.8" y="94.13" width="12.62" height="12.62" />
+          <rect class="cls-9" x="225.75" y="81.51" width="12.62" height="12.62" />
+          <g>
+            <rect class="cls-4" x="129.66" y="23.79" width="86.38" height="7.04" transform="translate(36.81 -82.77) rotate(30)" />
+            <polygon class="cls-4" points="269.21 88.67 207.77 53.2 212.73 44.61 269.21 77.22 269.21 88.67" />
+            <line class="cls-8" x1="219.91" y1="58.53" x2="217.34" y2="48.95" />
+            <line class="cls-8" x1="221.81" y1="59.63" x2="219.24" y2="50.04" />
+            <line class="cls-8" x1="223.71" y1="60.73" x2="221.14" y2="51.14" />
+            <line class="cls-8" x1="225.61" y1="61.82" x2="223.05" y2="52.24" />
+            <line class="cls-8" x1="227.52" y1="62.92" x2="224.95" y2="53.34" />
+            <line class="cls-8" x1="138.96" y1="10.13" x2="137.45" y2="4.48" />
+            <line class="cls-8" x1="140.86" y1="11.23" x2="139.35" y2="5.58" />
+            <line class="cls-8" x1="142.76" y1="12.33" x2="141.25" y2="6.68" />
+          </g>
+          <line class="cls-8" x1="133.68" y1="46.27" x2="133.68" y2="8.76" />
+          <rect class="cls-2" x="127.37" y="39.96" width="12.62" height="12.62" />
+          <rect class="cls-8" x="264.83" y="103.39" width="4.39" height="3.36" />
+          <rect class="cls-8" x="262.12" y="91.47" width="7.1" height="11.92" />
+          <polygon class="cls-8" points="269.21 91.47 262.12 91.47 267.29 83.53 269.21 83.53 269.21 91.47" />
+        </g>
+      </g>
+    </g>
+    </g></svg>

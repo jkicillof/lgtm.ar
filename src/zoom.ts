@@ -18,7 +18,8 @@ interface ZoomSlide extends SlideData {
 
 /**
  * A zoomable picture carries `data-zoom`, `data-zoom-gallery` (pictures sharing it are browsed together),
- * `data-zoom-title` and `data-zoom-size` ('1270x1021', its real pixels, or a ratio like '16x10').
+ * `data-zoom-title` and `data-zoom-size` ('1270x1021', its real pixels, or a ratio like '16x10'),
+ * plus `data-zoom-px` when that size is exact pixels however small.
  */
 export function initZoom(root: HTMLElement) {
   root.addEventListener('click', (e) => {
@@ -39,7 +40,9 @@ export function initZoom(root: HTMLElement) {
 /** Real pixel sizes are used as they are; ratios (and small artwork) are scaled up to MAX. */
 function sizeOf(el: HTMLElement) {
   const [w, h] = (el.dataset.zoomSize ?? '1x1').split('x').map(Number);
-  if (w >= 1000 || h >= 1000) return { width: w, height: h };
+  const vector = /\.svg($|\?)/.test(el.querySelector('img')?.getAttribute('src') ?? '');
+  // Bitmaps with a known size (data-zoom-px), or big enough, open at their real pixels; vectors can go to MAX.
+  if (!vector && ('zoomPx' in el.dataset || w >= 1000 || h >= 1000)) return { width: w, height: h };
   const k = MAX / Math.max(w, h);
   return { width: Math.round(w * k), height: Math.round(h * k) };
 }
@@ -52,15 +55,24 @@ async function open(target: HTMLElement) {
 
   const key = target.dataset.zoomGallery ?? '';
   const items = [...document.querySelectorAll<HTMLElement>(`[data-zoom-gallery="${CSS.escape(key)}"]`)];
-  const dataSource: ZoomSlide[] = items.map((el) => {
+  // A pile (data-zoom-stack) opens as one slide per picture in it.
+  const dataSource: ZoomSlide[] = items.flatMap((el) => {
     const img = el.querySelector('img')!;
+    const base = { ...sizeOf(el), title: el.dataset.zoomTitle ?? '', element: el };
+    const stack = el.dataset.zoomStack?.split(' ');
+    if (stack) return stack.map((src) => ({ ...base, src, msrc: src, alt: '' }));
     const src = img.currentSrc || img.src;
-    return { src, msrc: src, ...sizeOf(el), alt: img.alt, title: el.dataset.zoomTitle ?? '', element: el };
+    return [{ ...base, src, msrc: src, alt: img.alt }];
   });
+  // A pile opens at the picture on top of it (the last one drawn).
+  const top = target.dataset.zoomStack ? target.querySelector('img:last-of-type')?.getAttribute('src') : null;
+  const start = top
+    ? dataSource.findIndex((d) => d.element === target && d.src === top)
+    : dataSource.findIndex((d) => d.element === target);
 
   const pswp = new PhotoSwipeCtor({
     dataSource,
-    index: Math.max(0, items.indexOf(target)),
+    index: Math.max(0, start),
     bgOpacity: 1,
     showAnimationDuration: 150,
     hideAnimationDuration: 150,
@@ -74,6 +86,15 @@ async function open(target: HTMLElement) {
     counter: false,
   });
   current = pswp;
+
+  // Growing out of (and shrinking back into) a pile: from the card showing that picture, or the top card.
+  pswp.addFilter('thumbEl', (thumb, data) => {
+    const el = (data as ZoomSlide).element;
+    const card = el?.dataset.zoomStack
+      ? el.querySelector<HTMLElement>(`img[src="${data.src}"]`) ?? el.querySelector<HTMLElement>('img:last-of-type')
+      : null;
+    return (card ?? thumb) as HTMLElement;
+  });
 
   // The bottom bar: previous / counter / next, the project's title, and close.
   pswp.on('uiRegister', () => {

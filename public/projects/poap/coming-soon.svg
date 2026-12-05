@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="258.50 383.50 300 156"><!-- POAP illustration, by Jonathan Kicillof --><defs>
+    <style>
+      .cls-1, .cls-2, .cls-3, .cls-4, .cls-5, .cls-6, .cls-7, .cls-8, .cls-9 {
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: .75px;
+      }
+
+      .cls-1, .cls-2, .cls-4, .cls-5, .cls-8, .cls-9 {
+        stroke: #6b69ae;
+      }
+
+      .cls-1, .cls-6 {
+        fill: #6eb7e5;
+      }
+
+      .cls-2 {
+        fill: #63c4b4;
+      }
+
+      .cls-3, .cls-5 {
+        fill: none;
+      }
+
+      .cls-3, .cls-6, .cls-7 {
+        stroke: #ddd7eb;
+      }
+
+      .cls-4 {
+        fill: #ffc906;
+      }
+
+      .cls-7, .cls-8 {
+        fill: #fff;
+      }
+
+      .cls-10 {
+        fill: #6b69ae;
+        font-family: Comfortaa, Quicksand, "Arial Rounded MT Bold", sans-serif;
+        font-size: 13.97px;
+        font-weight: 500;
+      }
+
+      .cls-11 {
+        letter-spacing: -.02em;
+      }
+
+      .cls-9 {
+        fill: #f28599;
+      }
+    </style>
+  </defs>
+  <g><g>
+      <line class="cls-8" x1="424.85" y1="433.05" x2="424.85" y2="454.72" />
+      <polygon class="cls-4" points="325.72 411.15 338.51 411.15 338.51 419.98 338.51 428.36 319.97 428.36 319.97 419.98 325.72 411.15" />
+      <polygon class="cls-1" points="330 419.98 321.72 419.98 326.61 412.48 330 412.48 330 419.98" />
+      <rect class="cls-1" x="332.65" y="412.48" width="4.53" height="7.5" transform="translate(669.83 832.45) rotate(-180)" />
+      <line class="cls-1" x1="332.65" y1="421.31" x2="337.18" y2="421.31" />
+      <rect class="cls-8" x="338.51" y="411.15" width="2.29" height="4.09" transform="translate(679.31 826.39) rotate(-180)" />
+      <rect class="cls-9" x="325.03" y="428.36" width="15.77" height="4.09" transform="translate(665.83 860.8) rotate(-180)" />
+      <rect class="cls-5" x="338.51" y="418.09" width="89.01" height="7.42" transform="translate(766.03 843.59) rotate(-180)" />
+      <polyline class="cls-5" points="338.51 425.5 345.93 418.09 353.34 425.5" />
+      <polyline class="cls-5" points="305.13 425.5 312.55 418.09 319.97 425.5" />
+      <polyline class="cls-5" points="368.18 425.5 360.76 418.09 353.34 425.5" />
+      <polyline class="cls-5" points="368.18 425.5 375.6 418.09 383.02 425.5" />
+      <polyline class="cls-5" points="397.85 425.5 390.43 418.09 383.02 425.5" />
+      <polyline class="cls-5" points="397.85 425.5 405.27 418.09 412.69 425.5" />
+      <polyline class="cls-5" points="427.52 425.5 420.11 418.09 412.69 425.5" />
+      <polygon class="cls-4" points="421.31 425.5 427.52 425.5 425.89 428.02 421.31 428.02 421.31 425.5" />
+      <rect class="cls-8" x="423.82" y="428.02" width="2.06" height="4.03" transform="translate(849.71 860.06) rotate(-180)" />
+      <rect class="cls-9" x="423.82" y="432.04" width="2.06" height="2.01" transform="translate(849.71 866.1) rotate(-180)" />
+      <polygon class="cls-5" points="334.34 402.35 329.94 402.35 327.74 411.15 336.54 411.15 334.34 402.35" />
+      <line class="cls-8" x1="390.43" y1="418.09" x2="334.34" y2="402.35" />
+      <polyline class="cls-5" points="329.94 402.35 305.13 418.09 321.2 418.09" />
+      <polyline class="cls-5" points="319.97 425.5 305.13 425.5 305.13 418.09" />
+      <rect class="cls-5" x="287.65" y="473.22" width="88.97" height="7.42" transform="translate(-144.79 809.06) rotate(-90)" />
+      <line class="cls-5" x1="529.74" y1="521.41" x2="319.97" y2="521.41" />
+      <line class="cls-5" x1="335.85" y1="476.95" x2="328.43" y2="476.95" />
+      <line class="cls-5" x1="335.85" y1="462.11" x2="328.43" y2="462.11" />
+      <line class="cls-5" x1="335.85" y1="447.28" x2="328.43" y2="447.28" />
+      <line class="cls-1" x1="337.59" y1="432.44" x2="337.59" y2="521.41" />
+      <polyline class="cls-5" points="328.43 432.44 335.85 439.86 328.43 447.28" />
+      <polyline class="cls-5" points="328.43 462.11 335.85 454.69 328.43 447.28" />
+      <polyline class="cls-5" points="336.54 411.15 328.84 406.86 334.34 402.35" />
+      <polyline class="cls-5" points="328.43 476.95 335.85 469.53 328.43 462.11" />
+      <polyline class="cls-5" points="328.43 491.78 335.85 484.37 328.43 476.95" />
+      <line class="cls-5" x1="335.85" y1="491.76" x2="328.43" y2="491.76" />
+      <polyline class="cls-5" points="328.43 506.6 335.85 499.18 328.43 491.76" />
+      <line class="cls-5" x1="335.85" y1="506.57" x2="328.43" y2="506.57" />
+      <polyline class="cls-5" points="328.43 521.41 335.85 513.99 328.43 506.57" />
+      <line class="cls-5" x1="328.84" y1="406.86" x2="335.47" y2="406.86" />
+    </g>
+    <rect class="cls-8" x="356.05" y="454.72" width="137.62" height="32.77" />
+    <rect class="cls-8" x="357.85" y="456.52" width="134.01" height="29.16" />
+    <text class="cls-10" transform="translate(367.8 477.07)"><tspan x="0" y="0">COMING S</tspan><tspan class="cls-11" x="77.11" y="0">O</tspan><tspan x="89.7" y="0">ON</tspan></text>
+  </g></svg>

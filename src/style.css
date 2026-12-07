@@ -359,9 +359,6 @@ html { scroll-behavior: smooth; }
   .toc:not(.is-open) .toc-btn { color: #fff; }
 }
 
-/* ---------- coming soon: just the intro, one screen, no scroll ---------- */
-.is-soon, .is-soon body { overflow: hidden; }
-.hero.soon { height: 100vh; height: 100svh; }
 
 /* ---------- small screens: the menu icon on a chip (after the base .toc rules, so it wins) ---------- */
 @media (max-width: 47.5rem) {

@@ -1,5 +1,4 @@
 // The intro: "lgtm" with its dictionary entry and a paragraph under it, framed by measured hairlines.
-// Shared by the full site and the coming-soon page.
 import { scramble } from './scramble';
 
 /** The stage's hairlines and text. `body` is the paragraph(s) under the headline. */

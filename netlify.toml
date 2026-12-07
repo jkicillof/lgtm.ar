@@ -6,10 +6,6 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Production (main) shows the coming-soon page. Set to "false" (or remove) to launch the full site.
-[context.production.environment]
-  VITE_COMING_SOON = "true"
-
 # Only deploy main: skip builds for every other branch and for deploy previews.
 [context.deploy-preview]
   ignore = "exit 0"

@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Draws a link preview (1200×630) for scripts/og.mjs to screenshot: the home's (no ?p) or a case's (?p=<id>).
+     On the site's paper, grain and hairlines, like the portfolio itself. -->
+<html lang="en"><head><meta charset="UTF-8" /><title>og</title>
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  .og { position: relative; width: 1200px; height: 630px; }
+  /* Home: lgtm with its dictionary entry, as on the intro. */
+  .og .phrase { position: absolute; left: 50%; top: 46%; translate: -50% -50%; margin: 0; font-size: 330px; white-space: nowrap; }
+  .og .entry { font-size: 25px; margin-top: 0.15em; gap: 0.2em; cursor: default; }
+  /* A case: its kicker and title on the left, its cover on the right, as in the portfolio. */
+  .case-text { position: absolute; left: 96px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  .case-text .index { margin: 0; font-size: 26px; }
+  .case-text h2 { margin: 0; font: 500 104px/0.95 var(--font); letter-spacing: -0.04em; }
+  .case-text .site { position: absolute; left: 0; bottom: 64px; font-size: 20px; font-weight: 500; color: var(--muted); }
+  .cover { position: absolute; left: 620px; top: 72px; width: 500px; height: 486px; display: flex; align-items: center; justify-content: center; }
+  .cover img { display: block; max-width: 100%; max-height: 100%; border-radius: 2px; box-shadow: var(--elevation-2); background: #fff; }
+</style>
+<script type="module">
+  import '@fontsource-variable/archivo';
+  import '/src/style.css';
+  import { PROJECTS } from '/src/content.ts';
+  const id = new URLSearchParams(location.search).get('p');
+  const p = id && PROJECTS.find((x) => x.id === id);
+  const og = document.querySelector('.og');
+  const lines = '<div class="hairlines"><i class="h top"></i><i class="h dashed bottom"></i><i class="v dashed left"></i><i class="v right"></i></div>';
+  og.innerHTML = p
+    ? `${lines}<div class="case-text"><p class="index">${p.kicker}</p><h2>${p.title}</h2><span class="site">lgtm.ar</span></div>
+       <div class="cover"><img src="${p.coverSrc}" alt="" /></div>`
+    : `${lines}<h1 class="phrase">lgtm<span class="entry"><span class="pron">/ˌɛl dʒiː tiː ˈɛm/ <i>abbr.</i></span><span class="sense"><span class="n">1.</span> <span class="def">looks good to me</span></span></span></h1>`;
+  await document.fonts.ready;
+  await Promise.all([...og.querySelectorAll('img')].map((im) => im.decode().catch(() => {})));
+  const set = (sel, k, v) => (og.querySelector(sel).style[k] = Math.round(v) + 0.5 + 'px');
+  if (p) {
+    // Long titles shrink until every word fits the column and the title takes at most three lines.
+    const h2 = og.querySelector('.case-text h2');
+    for (let size = 104; size > 40; size -= 2) {
+      h2.style.fontSize = size + 'px';
+      if (h2.scrollWidth <= h2.clientWidth + 1 && h2.offsetHeight <= size * 0.95 * 3 + 2) break;
+    }
+    // Lines around the case: above the kicker, under the cover, beside the text and the picture.
+    const t = og.querySelector('.case-text .index').getBoundingClientRect(), h = og.querySelector('.case-text h2').getBoundingClientRect();
+    const im = og.querySelector('.cover img').getBoundingClientRect();
+    set('.top', 'top', Math.min(t.top, im.top) - 24);
+    set('.bottom', 'top', Math.max(h.bottom, im.bottom) + 24);
+    set('.left', 'left', 72);
+    set('.right', 'left', im.left - 32);
+  } else {
+    // Hairlines around the word's real ink, like the home page.
+    const ph = og.querySelector('.phrase'), node = ph.firstChild, cs = getComputedStyle(ph);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; ctx.letterSpacing = cs.letterSpacing;
+    const word = node.textContent.trim(), m = ctx.measureText(word);
+    const r = document.createRange(); r.setStart(node, 0); r.setEnd(node, word.length);
+    const box = r.getBoundingClientRect(), base = box.top + m.fontBoundingBoxAscent;
+    const entry = og.querySelector('.entry').getBoundingClientRect();
+    set('.top', 'top', base - m.actualBoundingBoxAscent - 1);
+    set('.bottom', 'top', Math.max(entry.bottom, base + m.actualBoundingBoxDescent) + 28);
+    set('.left', 'left', box.left - m.actualBoundingBoxLeft - 1);
+    set('.right', 'left', box.left + m.actualBoundingBoxRight);
+  }
+  document.body.dataset.ready = '1';
+</script></head>
+<body><div class="og"></div></body></html>

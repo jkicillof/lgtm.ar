@@ -4,23 +4,17 @@ import { LOOSE_MAX, makeCards, PROJECTS, type Card, type Project, type Shot } fr
 import { introHtml, initIntro } from './intro';
 import { Table } from './table';
 import { initZoom } from './zoom';
+import { contactHtml, initClock, initShare, projectHtml, ratio, stackHtml, zoomAttrs } from './parts';
 import MENU_ICON from './icons/menu-open.svg?raw';
 import CLOSE_ICON from './icons/close.svg?raw';
 import DOWN_ICON from './icons/arrow-down.svg?raw';
 
-const EMAIL = 'jkicillof@gmail.com';
-const PHONE = '+54 9 11 6866-5344';
-const WHATSAPP = 'https://wa.me/5491168665344';
-const TZ = 'America/Argentina/Buenos_Aires';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const app = document.getElementById('app')!;
 
 // ---------- markup ----------
-const tags = (ts: string[]) => `<ul class="tags">${ts.map((t) => `<li>${t}</li>`).join('')}</ul>`;
 
-/** Each gallery picture is unmasked from one side; the side varies picture to picture. */
-const REVEAL_FROM = ['bottom', 'left', 'top', 'right'];
 
 // The main cases, with the smaller pieces gathered two or three at a time into short stretches
 // of table spread evenly between them.
@@ -44,10 +38,6 @@ const tocItem = (p: Project) => p.minor
   ? `<li class="minor"><a href="#${p.id}"><span class="n">·</span>${p.title}</a></li>`
   : `<li><a href="#${p.id}"><span class="n">${String(++majorN).padStart(2, '0')}</span>${p.title}</a></li>`;
 
-/** The attributes that make a picture zoomable, browsed together with the rest of its project. */
-const zoomAttrs = (p: Project, s: Shot) =>
-  `data-zoom tabindex="0" role="button" aria-label="Zoom${s.alt ? `: ${s.alt}` : ''}"
-    data-zoom-gallery="${p.id}" data-zoom-title="${p.title}" data-zoom-size="${s.size ?? s.ratio.replace(/\s*\/\s*/, 'x')}"${s.size ? ' data-zoom-px' : ''}${s.stack ? ` data-zoom-stack="${s.stack.join(' ')}"` : ''}`;
 
 
 /** A smaller piece: its pictures as loose prints scattered on the table, and its text beside them. */
@@ -113,57 +103,11 @@ app.innerHTML = `
     </div>
   </section>
 
-  ${BLOCKS.map((b) => 'minors' in b ? `<div class="loose-band">${b.minors.map(looseHtml).join('')}</div>` : b.major).map((p) => typeof p === 'string' ? p : `
-    <section class="project" id="${p.id}" aria-labelledby="${p.id}-title">
-      <div class="info">
-        <div class="info-inner">
-          <span class="index">${p.kicker}</span>
-          <h2 id="${p.id}-title">${p.title}</h2>
-          ${p.subtitle ? `<p class="subtitle">${p.subtitle}</p>` : ''}
-          <p>${p.description}</p>
-          ${tags(p.tags)}
-        </div>
-      </div>
-      <div class="gallery">
-        ${p.shots.map((s) => `
-          <div class="shot" ${zoomAttrs(p, s)}
-            style="grid-column:${s.start ? `${s.start} / span ${s.span}` : `span ${s.span}`}; aspect-ratio:${s.ratio}">
-          ${s.stack ? stackHtml(s.stack, s.seed) : `<figure data-from="${REVEAL_FROM[s.seed % REVEAL_FROM.length]}"${s.fit ? ` class="fit-${s.fit}"` : ''}>
-            <img src="${s.src ?? art(s.seed, 800, Math.round(800 / ratio(s.ratio)))}" alt="${s.alt ?? ''}" loading="lazy" />
-          </figure>`}</div>`).join('')}
-      </div>
-    </section>`).join('')}
+  ${BLOCKS.map((b) => 'minors' in b ? `<div class="loose-band">${b.minors.map(looseHtml).join('')}</div>` : b.major).map((p) => typeof p === 'string' ? p : projectHtml(p)).join('')}
 
-  <footer class="contact" id="contact" aria-label="Contact">
-    <p class="lead">Looks good to you? Let’s talk.</p>
-    <a class="big" href="mailto:${EMAIL}">${EMAIL}</a>
-    <a class="big" href="${WHATSAPP}" target="_blank" rel="noopener">${PHONE}</a>
-    <div class="where">
-      <span>Based in Buenos Aires · <time class="clock">--:--:--</time> <span class="tz"></span></span>
-    </div>
-    <p class="credit">Project screens from <a href="https://manas.tech" target="_blank" rel="noopener">Manas.Tech</a>, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a></p>
-  </footer>
+  ${contactHtml()}
 `;
 
-/**
- * A pile of prints: the first three pictures, the first one on top. The one at the bottom sits
- * square in the frame like any other picture; the two above it are a little askew.
- * The zoom opens at the top one, which is also the first of the pile.
- */
-function stackHtml(srcs: string[], seed: number) {
-  const jitter = (max: number) => (Math.random() * 2 - 1) * max;
-  const tilt = (k: number) => (k % 2 ? 1 : -1) * (2 + Math.random() * 2.5); // alternate sides, 2–4.5°
-  const cards = srcs.slice(0, 3).reverse(); // drawn bottom first
-  return `<figure class="stack" data-from="${REVEAL_FROM[seed % REVEAL_FROM.length]}">
-    ${cards.map((src, k) => `<img src="${src}" alt="" loading="lazy"
-      style="--r:${k ? tilt(k).toFixed(1) : 0}deg; --x:${k ? jitter(2.5).toFixed(1) : 0}%; --y:${k ? jitter(2.5).toFixed(1) : 0}%" />`).join('')}
-  </figure>`;
-}
-
-function ratio(r: string) {
-  const [a, b] = r.split('/').map(Number);
-  return a / b;
-}
 
 // ---------- the table of cards ----------
 function cardHtml(c: Card) {
@@ -236,21 +180,7 @@ const io = new IntersectionObserver(
 );
 app.querySelectorAll('.project, .loose').forEach((s) => io.observe(s));
 
-
-// ---------- Buenos Aires clock ----------
-const clock = app.querySelector<HTMLTimeElement>('.clock')!;
-const tz = app.querySelector<HTMLElement>('.tz')!;
-const timeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-const zoneFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'shortOffset' });
-function tick() {
-  const now = new Date();
-  clock.textContent = timeFmt.format(now);
-  clock.dateTime = now.toISOString();
-  const off = zoneFmt.formatToParts(now).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT-3';
-  tz.textContent = off;
-}
-tick();
-setInterval(tick, 1000);
+initClock(app);
 
 // ---------- section index (top left): hover on desktop, tap or keyboard elsewhere ----------
 const toc = app.querySelector<HTMLElement>('.toc')!;
@@ -294,6 +224,7 @@ function markActiveSection() {
   tocActive = k;
   revealInList(tocLinks[k]);
 }
+initShare(app);
 addEventListener('scroll', markActiveSection, { passive: true });
 addEventListener('resize', markActiveSection);
 markActiveSection();
@@ -379,3 +310,12 @@ app.querySelectorAll<HTMLImageElement>('.shot > figure:not(.stack) > img').forEa
 
 // ---------- picture zoom ----------
 initZoom(app);
+
+// Opened at a section (lgtm.ar/#case, as the back arrow on a case's own page does): go there once the
+// page is built, since the browser looks for it before it exists. Again once pictures have settled.
+const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+if (target) {
+  const go = () => scrollTo({ top: target.getBoundingClientRect().top + scrollY, behavior: 'instant' });
+  go();
+  addEventListener('load', go, { once: true });
+}

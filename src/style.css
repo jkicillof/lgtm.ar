@@ -122,7 +122,7 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
   border-top: 1px solid var(--hair); /* a solid line opens each project */
 }
 /* The left column sticks while its pictures scroll by; the next section's column pushes it out. */
-.info { position: relative; }
+.info { position: relative; container-type: inline-size; } /* its width places the share icon */
 .info-inner {
   position: sticky; top: 0; padding: var(--top) 0 2.5rem; /* the bottom keeps it off the next project's line as it gets pushed out */
   display: flex; flex-direction: column; gap: 1.125rem; max-width: 28.75rem;
@@ -357,8 +357,28 @@ html { scroll-behavior: smooth; }
 @media (min-width: 47.5001rem) {
   .toc:not(.is-open) { mix-blend-mode: difference; }
   .toc:not(.is-open) .toc-btn { color: #fff; }
+  /* Its hover wash flips too: a faint white, which the inversion turns into the same faint shade as everywhere else. */
+  .toc:not(.is-open) .toc-btn:hover { background-image: linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.06)); }
 }
 
+
+/* ---------- share: top right of a case's text column, level with the menu icon, sticking with the column ---------- */
+.info-inner .share-btn {
+  /* Mirrors the menu icon: as far past the text's right edge as the menu icon sits before its left edge,
+     unless that would reach the dashed line between text and pictures; then that same gap before the line.
+     (100cqw is the text column's width; see .info.) */
+  --gap: max(0.5rem, calc(var(--gutter) - max(0.125rem, calc(var(--gutter) / 2 - 1.125rem)) - 2.25rem));
+  position: absolute; top: calc(env(safe-area-inset-top, 0px) + 0.875rem);
+  left: min(calc(100% + var(--gap)), calc(100cqw + var(--col-gap) / 2 - 2.25rem - var(--gap)));
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0;
+  border: 0; border-radius: 0.625rem; background: transparent; color: var(--muted); cursor: pointer;
+}
+/* On a case's own page the case opens the page: no line above it (which would also nudge the icon 1px down). */
+.is-solo .project { border-top: 0; }
+.share-btn:hover { background-image: linear-gradient(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.06)); }
+.share-btn > span { display: contents; }
+.share-btn .i-check, .share-btn.is-done .i-share { display: none; }
+.share-btn.is-done .i-check { display: contents; }
 
 /* ---------- small screens: the menu icon on a chip (after the base .toc rules, so it wins) ---------- */
 @media (max-width: 47.5rem) {
@@ -371,6 +391,8 @@ html { scroll-behavior: smooth; }
   }
   .toc { left: 0; }
   .toc.is-open .toc-btn { box-shadow: none; } /* inside the open panel it's just the close icon */
+  /* The share icon keeps the same gap from the right edge as from the top. */
+  .info-inner .share-btn { left: auto; right: calc(0.875rem - var(--gutter)); }
 }
 
 

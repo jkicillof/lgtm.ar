@@ -108,7 +108,7 @@ const KICKERS: Record<string, string> = {
   avancargo: 'Connecting trucks with cargo',
   'code-games': 'Real-time programming game',
   commit: 'Risk-aware project management',
-  xw: 'Evaluation rubrics',
+  xw2: 'Evaluation rubrics',
   kuvista: 'Icon design for digital photogrammetry',
   pluton: 'Ordering cancer tests',
   poirot: 'Log analysis',
@@ -153,7 +153,7 @@ const DESCRIPTIONS: Record<string, string> = {
     'Tugboat was the first iPhone app for managing Docker Cloud, built because Manas.Tech’s engineers wanted to watch their deployments from one screen, on the move. It talks straight to Docker Cloud’s API: switch between accounts with a tap, start or stop whole stacks, and follow service logs in real time. I designed its interface, its logo and a simple icon set for getting around. Shortly after it reached the App Store, Docker Cloud shut down, and the little Tugboat was left to drift.',
   kuvista:
     'KuVista is a digital photogrammetric plotter Manas.Tech built for Aeromapa, an Argentine aerial mapping company: desktop software to turn stereo aerial photographs into 3D data, terrain models, contours and orthophotos. It handles huge images as fluidly as an analytical plotter, with nothing more than a mouse (the wheel moves in Z), a keyboard and a single monitor. I designed its icon system, a dense set of tools that had to stay legible at a glance.',
-  xw:
+  xw2:
     'An internal app I designed and built for the Wolkowicz chair, where I teach Graphic Design 2 at the University of Buenos Aires, to normalize how we evaluate students using analytic, generic and longitudinal rubrics. I also played around a little with generative AI to give its 404 page a random picture on every visit. It’s also the subject of my thesis for a specialization in university teaching (<a href="https://drive.google.com/file/d/1vfd5hPMIl5k3_hYaV8SrIQR_gjDMaYvA/view" target="_blank" rel="noopener">in Spanish</a>).',
   commit:
     'Projects rarely fail to ship; they ship late, over budget and with less than promised, and nobody ends up happy. Commit is an internal tool at Manas that, instead of just tracking where the time went, watches the risk around every commitment and warns you before a deviation happens, not after. Scope mode organizes a project’s activities hierarchically, and in estimation mode each team member gives their own estimate and how confident they are in it, without being biased by the rest. I designed its interface.',
@@ -360,7 +360,7 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
     { src: '/projects/everywear/items-edit.webp', ratio: '2880 / 2256', span: 3, alt: 'Tagging items by season, style and body type' },
     { src: '/projects/everywear/item-detail.webp', ratio: '2880 / 2436', span: 3, alt: 'An item’s detail, with its tags and pictures' },
   ],
-  xw: [
+  xw2: [
     { src: '/projects/evaluation-rubrics/rubric.webp', ratio: '752 / 1336', size: '752x1336', span: 2, alt: 'Grading on the phone: each objective with its description and minimum criterion, and the piece floating on top' },
     { src: '/projects/evaluation-rubrics/zoom.webp', ratio: '752 / 1336', size: '752x1336', span: 2, alt: 'The piece opened full screen from the floating preview' },
     { src: '/projects/evaluation-rubrics/student.webp', ratio: '752 / 1336', size: '752x1336', span: 2, alt: 'A student’s year: each objective across every assignment, with its trend' },
@@ -431,7 +431,8 @@ const visibleOf = (shots: Omit<Shot, 'seed'>[] | undefined, minor: boolean) =>
 const coverOf = (shots: Omit<Shot, 'seed'>[] | undefined, minor: boolean) =>
   visibleOf(shots, minor).map((s) => s.src).find((src) => src && !src.endsWith('.svg'));
 
-const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// NFKD also turns a superscript into its plain digit: xW² → xw2.
+const slug = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export const PROJECTS: Project[] = CASES.map(([title, tags, subtitle], i) => {
   const base = 100 * (i + 1);
@@ -477,7 +478,7 @@ const OFF_TABLE = new Set([
 const NO_NOTE = new Set(['cdx', 'avancargo', 'cepheid', 'circus', 'citta', 'code-games', 'el-ojo-de-iberoamerica-platform',
   'equilibria', 'everywear', 'microtask-platform', 'fruits', 'gates-report', 'instedd-platform', 'kuvista',
   'manas-tech-internal-tools', 'nilda-balino', 'agendame', 'commit', 'poap', 'pluton', 'poirot', 'preome', 'sikoba', 'thinkindot',
-  'tugboat', 'userman', 'whimsical-farming-kit', 'xw']);
+  'tugboat', 'userman', 'whimsical-farming-kit', 'xw2']);
 /** Pictures the gallery shows on a mat (so not in the pool) that still make a good card on the table. */
 const EXTRA_PHOTOS = [{ id: 'fruits', src: '/projects/fruits/orange-monster.svg', r: 1 }];
 const NO_CASE = new Set(['circus', 'nilda-balino', 'preome', 'sikoba', 'userman']);

@@ -454,6 +454,34 @@ export type Card =
   | { kind: 'thumb'; seed: number; src?: string; w: number; h: number; eyebrow: string; title: string; text: string }
   | { kind: 'text'; w: number; h: number; eyebrow?: string; title: string; text?: string; big?: boolean };
 
+/** Pictures and cards that never land on the start table (they stay in their galleries). */
+const OFF_TABLE = new Set([
+  '/projects/avancargo/screen-02.webp', '/projects/avancargo/screen-03.webp',
+  '/projects/avancargo/screen-mobile02.webp', '/projects/avancargo/screen-mobile03.webp',
+  '/projects/cdx/screen-01.webp', '/projects/cdx/screen-03.webp',
+  '/projects/citta/financial-model.webp', '/projects/citta/expenses.webp',
+  '/projects/code-games/game-state.webp', '/projects/everywear/items-edit.webp',
+  '/projects/el-ojo/voting-abstain.webp', '/projects/el-ojo/inscription-piece.webp',
+  '/projects/el-ojo/inscription-list.webp', '/projects/el-ojo/inscription-assets.webp',
+  '/projects/equilibria/goods-round.webp', '/projects/equilibria/goods-retribution.webp',
+  '/projects/instedd/aida-test.webp', '/projects/instedd/aida-variables.webp', '/projects/instedd/aida-log-detail.webp',
+  '/projects/instedd/surveda-cockpit.webp', '/projects/instedd/surveda-questionnaire.webp', '/projects/instedd/surveda-modes.webp',
+  '/projects/instedd/planwise-actions.webp', '/projects/instedd/planwise-scenarios-chart.webp',
+  '/projects/manas-tools/asignum.webp', '/projects/manas-tools/proposal-1.webp', '/projects/manas-tools/proposal-2.webp',
+  '/projects/manas-tools/proposal-3.webp', '/projects/manas-tools/proposal-4.webp',
+  '/projects/equilibria/proposal.webp', '/projects/equilibria/accepted.webp', '/projects/equilibria/goods-setup.webp',
+  '/projects/poap/claim-nfc.webp', '/projects/pluton/screen-03.webp', '/projects/poirot/2-item.webp',
+  '/projects/preome/mailbox.webp', '/projects/preome/wave.webp', '/projects/preome/thinking.webp', '/projects/preome/fallen.webp',
+  '/projects/evaluation-rubrics/zoom.webp',
+]);
+const NO_NOTE = new Set(['cdx', 'avancargo', 'cepheid', 'circus', 'citta', 'code-games', 'el-ojo-de-iberoamerica-platform',
+  'equilibria', 'everywear', 'microtask-platform', 'fruits', 'gates-report', 'instedd-platform', 'kuvista',
+  'manas-tech-internal-tools', 'nilda-balino', 'agendame', 'commit', 'poap', 'pluton', 'poirot', 'preome', 'sikoba', 'thinkindot',
+  'tugboat', 'userman', 'whimsical-farming-kit', 'xw']);
+/** Pictures the gallery shows on a mat (so not in the pool) that still make a good card on the table. */
+const EXTRA_PHOTOS = [{ id: 'fruits', src: '/projects/fruits/orange-monster.svg', r: 1 }];
+const NO_CASE = new Set(['circus', 'nilda-balino', 'preome', 'sikoba', 'userman']);
+
 /** Every real gallery picture (no SVGs or icon mats), with its aspect ratio, for the photo cards on the table. */
 // Only pictures you can see on the page (nothing hidden in a pile or under a stack's top card).
 const POOL = PROJECTS.flatMap((p) =>
@@ -461,12 +489,15 @@ const POOL = PROJECTS.flatMap((p) =>
     .filter((sh) => !sh.fit)
     .map(({ src, ratio }) => ({ src, ratio }))
     .filter((sh): sh is { src: string; ratio: string } => !!sh.src && !sh.src.endsWith('.svg'))
+    // Not the pictures kept off the table, nor the one already on the project's case card.
+    .filter((sh) => !OFF_TABLE.has(sh.src) && !(KICKERS[p.id] && !NO_CASE.has(p.id) && sh.src === p.coverSrc))
     .map(({ src, ratio }) => {
       const [a, b = 1] = ratio.split('/').map(Number);
       return { id: p.id, src, r: a / b };
     }),
-);
-const WITH_PICTURES = PROJECTS.filter((p) => p.coverSrc && KICKERS[p.id]);
+).concat(EXTRA_PHOTOS);
+const WITH_PICTURES = PROJECTS.filter((p) => p.coverSrc && KICKERS[p.id] && !NO_CASE.has(p.id));
+const WITH_NOTES = PROJECTS.filter((p) => KICKERS[p.id] && !NO_NOTE.has(p.id));
 
 /** Real pictures for the table (in /public/table), sized to their aspect ratio. */
 const TABLE_PHOTOS: { src: string; w: number; h: number }[] = [
@@ -486,7 +517,7 @@ export function makeCards(count: number, rand: () => number): Card[] {
   const shuffled = <T,>(xs: T[]) => xs.map((x) => [rand(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
   const pics = shuffled(POOL);
   const cases = shuffled(WITH_PICTURES);
-  const notes = shuffled(PROJECTS.filter((p) => KICKERS[p.id]));
+  const notes = shuffled(WITH_NOTES);
   // At most one card per project, whatever its kind; stats don't repeat either.
   const used = new Set<string>();
   const next = <T extends { id: string }>(xs: T[]) => {
@@ -494,7 +525,7 @@ export function makeCards(count: number, rand: () => number): Card[] {
     if (x) used.add(x.id);
     return x;
   };
-  const stats = shuffled<[number, string]>([[new Date().getFullYear() - 2006, 'years teaching'], [PROJECTS.length, 'cases'], [SKILLS.length, 'skills']]);
+  const stats = shuffled<[number, string]>([[new Date().getFullYear() - 2006, 'years teaching'], [PROJECTS.length, 'cases']]);
   const photo = (): Card | null => {
     const x = next(pics);
     if (!x) return null;

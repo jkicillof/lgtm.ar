@@ -98,6 +98,17 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
   z-index: 1000; mix-blend-mode: difference; pointer-events: none;
   font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: #858585; /* ≈ --muted once inverted on the paper */
   opacity: calc(1 - var(--p, 0) * 8);
+  display: flex; flex-direction: column; align-items: center; gap: 0.125rem;
+}
+.hint svg { width: 1.25rem; height: 1.25rem; }
+/* Every five seconds it nudges down twice, pointing the way. */
+@media (prefers-reduced-motion: no-preference) {
+  .hint { animation: hint-nudge 3s var(--ease) 1.5s infinite; }
+}
+@keyframes hint-nudge {
+  0%, 40%, 100% { translate: 0 0; }
+  10%, 30% { translate: 0 0.375rem; }
+  20% { translate: 0 0; }
 }
 
 /* ---------- projects ---------- */
@@ -141,8 +152,9 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
 }
 .gallery img { display: block; width: 100%; height: 100%; object-fit: cover; background: #fff; } /* white behind transparent PNGs */
 /* Artwork on a plain mat (icon systems, logos): whole, never cropped. */
-.gallery figure.fit-contain { background: #fff; }
-.gallery figure.fit-contain img { object-fit: contain; padding: 8%; }
+.gallery figure.fit-contain { background: #fff; container-type: size; }
+/* The margin is a share of the frame's short side, the same as in the zoom, so the picture keeps its size on the way in and out. */
+.gallery figure.fit-contain img { object-fit: contain; padding: 8cqmin; }
 /* A pile of prints (the 404 pictures): no frame of its own, just the cards, scattered. */
 .gallery figure.stack { position: relative; background: none; box-shadow: none; overflow: visible; }
 .gallery figure.stack img {
@@ -168,6 +180,75 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
   .gallery .shot:nth-child(2) figure, .gallery .shot:nth-child(2) img { transition-delay: 0.08s; }
   .gallery figure.stack img { transition: scale 1.4s var(--ease), rotate 0.3s var(--ease), box-shadow 0.2s var(--ease); }
 }
+
+/* ---------- smaller pieces: loose cards on the way ---------- */
+/* A darker stretch of table: the prints scattered on the left, the text plainly beside them on the right. */
+.loose {
+  --print-h: clamp(6.5rem, 10vw, 11rem);
+  /* A small piece is a tight cluster of prints with its kicker and title right by it:
+     above the prints for the first piece on the band, below for the next, and so on. */
+  display: flex; flex-direction: column-reverse; gap: clamp(1rem, 2.5vh, 1.75rem); align-items: flex-start;
+}
+.loose:nth-of-type(even) { flex-direction: column; }
+/* Two or three smaller pieces share one darker stretch of table; their prints may spill over its edges. */
+.loose-band {
+  position: relative; z-index: 2; /* above the cases around it, so spilled prints lie on top */
+  display: flex; flex-wrap: wrap; justify-content: space-evenly; align-items: center;
+  gap: clamp(2.5rem, 6vh, 4rem) clamp(2rem, 5vw, 5rem);
+  padding: clamp(2.5rem, 7vh, 4.5rem) var(--gutter);
+  background: #f0f0ef;
+  border-top: 1px dashed var(--hair); /* dashed, not solid: a stop on the way, not a new case */
+  transition: border-color 0.5s var(--ease), background-color 0.5s var(--ease);
+}
+.loose-table { position: relative; } /* the prints are dropped in at random (see scatter in site.ts) */
+.loose-text { display: flex; flex-direction: column; gap: 0.625rem; }
+.loose-text .index { margin-bottom: -0.25rem; font-size: 0.8125rem; }
+.loose-text h3 { margin: 0; font: 500 clamp(1.75rem, 2.6vw, 2.5rem)/1 var(--font); letter-spacing: -0.035em; }
+.loose-text p { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: #3a3a3a; }
+.loose-text .subtitle { margin-top: -0.375rem; font-size: 0.8125rem; color: var(--muted); }
+.loose .print { transform: translateY(var(--y, 0)) rotate(var(--r)); }
+.loose .print {
+  position: absolute; left: 0; top: 0;
+  /* The height the table gives it, unless that makes a long strip too wide: then the width caps it. */
+  width: min(calc(var(--print-h) * var(--k) * var(--ratio)), 30rem, 80vw); height: auto;
+  cursor: zoom-in;
+}
+.loose .print figure { height: 100%; margin: 0; overflow: hidden; background: #fff; border-radius: 0.375rem; box-shadow: var(--rest-shadow); }
+.loose .print img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.loose .print figure.fit-contain { container-type: size; }
+.loose .print figure.fit-contain img { object-fit: contain; padding: 8cqmin; }
+.loose .print figure.stack { position: relative; background: none; box-shadow: none; overflow: visible; }
+.loose .print figure.stack img {
+  position: absolute; inset: 0; background: #fff; border-radius: 0.375rem; box-shadow: var(--rest-shadow);
+  translate: var(--x) var(--y); rotate: var(--r);
+}
+.pile-count {
+  position: absolute; right: -0.5rem; bottom: -0.5rem; z-index: 1; padding: 0.25rem 0.5rem;
+  font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--ink); border-radius: 1rem;
+}
+.loose .print:hover figure:not(.stack), .loose .print:hover figure.stack img { box-shadow: var(--elevation-2), var(--rest-shadow); }
+.loose .print:hover, .loose .print:focus-visible { z-index: 5; } /* the one you point at comes to the top of the pile */
+.loose .print:focus-visible { outline: none; }
+.loose .print:focus-visible figure { outline: 0.125rem solid var(--ink); outline-offset: 0.25rem; }
+@media (max-width: 47.5rem) {
+  /* On a phone: one piece under the other, its kicker and title always first, its prints across the width. */
+  .loose-band { flex-direction: column; align-items: stretch; }
+  .loose, .loose:nth-of-type(even) { --print-h: 8rem; flex-direction: column-reverse; align-items: stretch; }
+}
+/* They drop onto the table as the stop scrolls in, one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  .loose-text > *, .loose .print { transition: opacity 0.8s var(--ease), transform 0.9s var(--ease); }
+  .loose:not(.is-in) .loose-text > * { opacity: 0; transform: translateY(1.5rem); }
+  .loose .print:not(.is-shown) { opacity: 0; transform: translateY(3rem) rotate(calc(var(--r) * 3)) scale(1.06); }
+  .loose .print:nth-of-type(2) { transition-delay: 0.06s; }
+  .loose .print:nth-of-type(3) { transition-delay: 0.12s; }
+  .loose .print:nth-of-type(4) { transition-delay: 0.18s; }
+  .loose .print:nth-of-type(5) { transition-delay: 0.24s; }
+  .loose .print:nth-of-type(6) { transition-delay: 0.3s; }
+}
+/* In the index, the smaller pieces sit quietly under the case before them. */
+.toc-list li.minor a { font-size: 0.75rem; line-height: calc(0.8125rem * 1.35); /* same row height as the main rows */ }
+.toc-list li.minor .n { text-align: center; }
 
 /* ---------- contact ---------- */
 .contact {
@@ -225,6 +306,8 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .toc { --toc-x: max(0.125rem, calc(var(--gutter) / 2 - 1.125rem)); position: fixed; top: 0.875rem; left: var(--toc-x); z-index: 8999; } /* under the progress bar */ /* centred in the left margin */
 .toc-btn { position: relative; z-index: 1; } /* stays above the open panel */
+/* Same hover as the zoom's buttons: a faint dark wash. As an overlay image, so it also works over the chip's own background on small screens. */
+.toc-btn:hover { background-image: linear-gradient(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.06)); }
 .toc-btn {
   display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0;
   border: 0; border-radius: 0.625rem; background: transparent; color: var(--ink); cursor: pointer;
@@ -255,7 +338,7 @@ html { scroll-behavior: smooth; }
   font-size: 0.8125rem; line-height: 1.35; color: var(--muted); text-decoration: none;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.toc-list .n { flex: none; width: 1.6em; color: var(--hair); font-variant-numeric: tabular-nums; }
+.toc-list .n { flex: none; width: 1.3rem; /* in rem, so the names line up whatever their size */ color: var(--hair); font-variant-numeric: tabular-nums; }
 .toc-list a:hover { color: var(--ink); }
 .toc-list a[aria-current] { color: var(--ink); }
 .toc-list a[aria-current]::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 0.25rem; background: var(--ink); }
@@ -278,29 +361,43 @@ html { scroll-behavior: smooth; }
   .toc.is-open .toc-btn { box-shadow: none; } /* inside the open panel it's just the close icon */
 }
 
-/* ---------- picture zoom (PhotoSwipe, as in wolko-rubric) ---------- */
+
+/* ---------- inline picture zoom ---------- */
 .gallery .shot[data-zoom] { cursor: zoom-in; }
 .gallery .shot[data-zoom] figure { transition: clip-path 1.1s var(--ease), box-shadow 0.2s var(--ease); }
 .gallery .shot[data-zoom]:hover figure { box-shadow: var(--elevation-2); }
 .gallery .shot:focus-visible { outline: none; }
 .gallery .shot:focus-visible figure { outline: 0.125rem solid var(--ink); outline-offset: 0.25rem; }
-.pswp__top-bar { display: none; } /* our own bar sits at the bottom */
-.zoom-navbar {
-  position: absolute; right: 0; bottom: 0; left: 0; z-index: 1551;
-  display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem;
-  background: rgb(0 0 0 / 0.5); color: #fff; pointer-events: auto;
+/* While a picture is out, the lines between sections fade, leaving clear paper. */
+.project, .contact { transition: border-color 0.5s var(--ease); }
+.is-zooming .loose-band { background-color: var(--paper); border-top-color: transparent; } /* one clear paper behind the picture */
+.gallery::before { transition: opacity 0.5s var(--ease); }
+.is-zooming .project, .is-zooming .loose, .is-zooming .contact { border-top-color: transparent; }
+.is-zooming .gallery::before { opacity: 0; }
+.zoom { position: fixed; inset: 0; z-index: 9500; touch-action: none; cursor: zoom-out; }
+.zoom-img {
+  position: absolute; max-width: none; user-select: none; -webkit-user-drag: none;
+  background: #fff; border-radius: 0.125rem; box-shadow: var(--elevation-2); cursor: grab;
+  object-fit: contain; /* never stretched, even before its box is corrected */
 }
+.zoom-img:active { cursor: grabbing; }
+.zoom-img.is-framed { object-fit: contain; }
+.zoom-bar {
+  position: fixed; right: 0; bottom: 0; left: 0; z-index: 9600;
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem var(--gutter);
+  /* White in difference mode: near-black on the paper, and the inverse of any picture it sits on. */
+  color: #fff; mix-blend-mode: difference; opacity: 0; cursor: default;
+}
+.zoom-bar.is-open { opacity: 1; }
 .zoom-stepper { display: flex; align-items: center; }
-.zoom-count { padding-inline: 0.5rem; font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.zoom-title { margin: 0; min-width: 0; overflow: hidden; font-size: 1rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.zoom-count { padding-inline: 0.5rem; font-size: 0.8125rem; color: rgb(255 255 255 / 0.55); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.zoom-title { margin: 0; min-width: 0; overflow: hidden; font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+.zoom-hint { margin-left: auto; font-size: 0.75rem; color: rgb(255 255 255 / 0.55); white-space: nowrap; }
 .zoom-btn {
   display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0;
-  border: 0; border-radius: 0.25rem; background: transparent; color: inherit; cursor: pointer;
+  border: 0; border-radius: 0.5rem; background: transparent; color: inherit; cursor: pointer;
 }
-.zoom-btn:not(:disabled):hover { background: rgb(0 0 0 / 0.5); }
-.zoom-btn:disabled { opacity: 0.35; cursor: default; }
-.zoom-btn:focus-visible { outline-color: #fff; }
-.zoom-close { margin-left: auto; }
-/* SVG artwork (icon systems, logos) is transparent: give it the same white mat it has in the gallery. */
-.pswp .pswp__img { background: #fff; } /* white behind transparent pictures */
-.pswp .pswp__img[src$='.svg'] { padding: 2.5rem; } /* rem, not %: the image's wrapper has no width to take a percentage of */
+.zoom-btn:not(:disabled):hover { background: rgb(255 255 255 / 0.08); } /* inverted by the bar's blending: a faint dark wash on the paper */
+.zoom-btn:disabled { opacity: 0.3; cursor: default; }
+@media (max-width: 47.5rem) { .zoom-hint { display: none; } .zoom-close { margin-left: auto; } }
+.zoom-bar :focus-visible { outline-color: #fff; } /* inverted too: dark on the paper */

@@ -35,32 +35,32 @@ export interface Project {
   cover: number; // seed of the placeholder cover picture
   /** A real cover picture, used on the table's thumbnail cards. */
   coverSrc?: string;
+  /** A smaller piece (a logo, a badge set, a few illustrations): shown as loose cards between the main cases. */
+  minor: boolean;
   shots: Shot[];
 }
+
+/** Smaller pieces, shown as loose cards on the way instead of full cases. */
+const MINOR = new Set(['agendame', 'circus', 'microtask-platform', 'fruits', 'kuvista', 'nilda-balino', 'userman', 'whimsical-farming-kit', 'preome']);
 
 const CASES: [title: string, tags: Skill[], subtitle?: string][] = [
   ['Agendame', ['Logo']],
   ['Avancargo', ['UI', 'Icons']],
-  ['CDx', ['Illustration', 'Icons', 'UI', 'Front-end development', 'Logo', 'Data visualization']],
-  ['Cepheid', ['UI', 'Icons', 'Front-end development', 'Data visualization']],
+  ['CDx', ['Illustration', 'Icons', 'UI', 'Logo', 'Data visualization']],
+  ['Cepheid', ['UI', 'Icons', 'Data visualization']],
   ['Circus', ['Illustration']],
+  ['Citta', ['UI', 'Data visualization']],
   ['Code games', ['UI', 'Illustration']],
   ['Commit', ['UI']],
   ['El Ojo de Iberoamérica platform', ['UI', 'Front-end development']],
   ['Equilibria', ['UI', 'Illustration']],
   ['Everywear', ['UI']],
-  ['Microtask platform', ['Illustration', 'Icons'], 'Illustrations and badge system'],
+  ['Microtask platform', ['Illustration', 'Icons']],
   ['Fruits', ['Illustration']],
   ['Gates report', ['Data visualization']],
-  ['Health vouchers', ['Logo']],
-  ['Inmuniversia', ['UI']],
-  ['InSTEDD platform', ['Data visualization', 'Logo', 'UI', 'Illustration', 'Front-end development'], 'Health check, AIDA, Surveda, Planwise and more'],
-  ['IxDA slides', ['Illustration']],
-  ['Knowledge maps', ['Logo']],
+  ['InSTEDD platform', ['Data visualization', 'Logo', 'UI', 'Illustration', 'Front-end development'], 'HealthCheck, Resource Map, AIDA, Surveda, Verboice, Planwise and more'],
   ['Kuvista', ['Icons']],
-  ['Manas.tech internal tools and lab', ['UI', 'Front-end development', 'Data visualization', 'Illustration'],
-    'Index, Technology radar, Career garden, Competencies rubric, Compensation tool, Asignum, Proposal builder, Project genome, Handbook, Citta, Greetings, 15 minutes of my time, Lens'],
-  ['Manas website', ['UI', 'Front-end development']],
+  ['Manas.tech internal tools', ['UI', 'Front-end development', 'Data visualization', 'Illustration']],
   ['Nilda Baliño', ['Illustration']],
   ['POAP', ['UI', 'Illustration']],
   ['Pluton', ['UI', 'Icons']],
@@ -88,6 +88,17 @@ const KICKER_PLACEHOLDERS = ['Lorem ipsum dolor', 'Consectetur adipiscing elit',
 
 /** Real kickers (the short line above the title), by case id. Cases not listed show a placeholder. */
 const KICKERS: Record<string, string> = {
+  userman: 'Team access, across services',
+  citta: 'Running the company by its numbers',
+  'instedd-platform': 'Open-source tools for global health and humanitarian work',
+  'manas-tech-internal-tools': 'Tools for salaries, roles, projects, tech and sales',
+  'gates-report': 'Diagrams for a Gates Foundation report',
+  thinkindot: 'A CMS for newsrooms',
+  preome: 'Crowd prioritization app illustrations',
+  'whimsical-farming-kit': 'A card guide to growing your own food',
+  'microtask-platform': 'Illustrations and badge system',
+  agendame: 'Scheduling app logo',
+  equilibria: 'Game theory, played',
   fruits: 'Game characters',
   poap: 'Proof of attendance',
   circus: 'Digital painting',
@@ -98,7 +109,7 @@ const KICKERS: Record<string, string> = {
   'code-games': 'Real-time programming game',
   commit: 'Risk-aware project management',
   xw: 'Evaluation rubrics',
-  kuvista: 'Digital photogrammetry',
+  kuvista: 'Icon design for digital photogrammetry',
   pluton: 'Ordering cancer tests',
   poirot: 'Log analysis',
   sikoba: 'Credit without money',
@@ -109,47 +120,197 @@ const KICKERS: Record<string, string> = {
 
 /** Real descriptions, by case id (the slug of its title, e.g. 'instedd-platform'). Cases not listed show the placeholder. */
 const DESCRIPTIONS: Record<string, string> = {
+  'microtask-platform': 'On this microtask platform, people take on small tasks, get paid for each one, and earn badges as they go. I designed the badge system, ladders of badges where each one tops the last, from a first step to a legend, plus the characters and illustrations around it and the backgrounds for its maps.',
+  'whimsical-farming-kit': 'Whimsical farming kit is a deck of cards for growing your own vegetables, one card per plant. Each card says what the plant needs (temperature, sun, soil pH), which plants grow well beside it, how far apart to sow it, and when to plant, care for and harvest it on a turning life-cycle dial. Notches along the edges line the cards up into a planting plan. It’s a paper UI: I designed the cards and drew the vegetables.',
+  preome: 'Preome is a platform where a crowd prioritizes tasks together: everyone weighs in, and the list sorts itself by what matters most to the group. I drew its illustrations, a cast of round, rubbery characters in the sky, launched out of cannons, climbing ladders and typing on laptops in mid-air.',
+  'manas-tech-internal-tools': 'Manas.Tech builds its own tools to run itself, and shares them in its <a href="https://manas.tech/labs/" target="_blank" rel="noopener">lab</a>. The <strong>Tech radar</strong> maps which technologies the team has adopted, is assessing or is just trying, and who knows each one. With no fixed titles, the <strong>Career garden</strong> shows who is responsible, accountable, consulted or informed for every function, as a RACI table and as a garden. Pay is worked out in the open: the <strong>Competencies rubric</strong> tracks each person’s growth across areas, tracks and milestones; the <strong>Compensation tool</strong> adds up basic salary by country, competencies, role and peer review; and in <strong>Asignum</strong> everyone hands out raises to their peers, round by round. The <strong>Project genome</strong> scores how well each project fits what the team likes doing, and the <strong>Proposal builder</strong> assembles client proposals from ready-made blocks, with roadmap, scope diagrams, case studies and budget. I designed and built these tools full stack, from the interfaces and their charts to the back end. Citta, Commit and Tugboat have their own pages here.',
+  'instedd-platform': 'InSTEDD builds open-source tools for health and humanitarian teams working where resources are scarce, and Manas.Tech built many of them with InSTEDD. I was art director across the suite: I designed their logos, as one set, their interfaces and the illustrations that go with them, and built a few small front-end pieces. <strong>AIDA</strong>, made with the World Food Programme, lets humanitarian staff build their own chatbots for Messenger or Telegram, with skills, decision trees, language detection and a person stepping in when the bot can’t answer; its first bot served families in the Kakuma refugee camp, in Kenya. <strong>Surveda</strong>, made for the Bloomberg Philanthropies Data for Health Initiative together with CDC and RTI epidemiologists, designs and runs surveys on non-communicable diseases by SMS, voice calls and web; its first five countries completed 23,682 interviews. <strong>Planwise</strong>, made with Concern Worldwide, maps how long it takes people to reach care, and suggests where to build or upgrade health facilities to reach the most mothers and babies within a budget.',
+  citta: 'Citta is the internal tool <a href="https://manas.tech/labs/internal-tools/citta/" target="_blank" rel="noopener">Manas.Tech</a> runs on. It follows the company’s money and time in one place: a financial model that pours hours worked into billing, costs, salaries, taxes and reserves; scenarios that project billable hours against inflation, devaluation and fee rises; each person’s availability, billable or not, against those targets; and every expense, approved, spent or pending. I designed its interface and its charts.',
+  'gates-report': 'A set of diagrams for a report to the Gates Foundation on public health information systems in India. They map how patients, clinics and health programs connect through telemedicine, record systems and TB tracking; how surveillance data flows from its sources into a shared database and back out as alerts and analysis; and how separate systems get integrated, one rinse-and-repeat loop at a time.',
+  thinkindot: 'Thinkindot is a content management system built from scratch for newsrooms by <a href="https://www.dosalcubo.com/thinkindot-cms" target="_blank" rel="noopener">Dos al Cubo</a>. Editors write and tag each story, choose how it shows on every front page it goes to, and build those front pages live, dropping stories into templates while the rest of the newsroom works alongside. I designed its interface: the story editor, the front-page builder and the template library.',
+  userman: 'Userman manages your teams across services: who has access to what on Google, Slack, GitHub, Trello and the rest, from one place. I designed its logo, a one-eyed octopus with a tentacle for each service, and a set of illustrations for the app.',
+  agendame: 'The logo for Agendame (“book me” in Spanish), a scheduling app. The “me” sits on a calendar page, tilted along one line that runs from the base of the word, through the ear of the “g”, to the page’s rings.',
+  equilibria: 'Equilibria is an app for groups to play the classics of game theory, like the pirates game, where the captain proposes how to split the treasure and the crew votes on it; the public goods game, where everyone chooses how much to put in a shared pot that is multiplied and split, and can then reward or punish the others; or guessing two thirds of the average. The host sets the rules and follows every round as it plays out. I designed the interface, an icon for each game and the line drawings behind them.',
   fruits: 'Character design for a mobile game: a small cast of creatures built from flat, simple shapes.',
-  poap: '<a href="https://poap.xyz/" target="_blank" rel="noopener">POAP</a>, the Proof of Attendance Protocol, turns being there into a badge: each event mints its own as a digital collectible on the blockchain, attendees claim it with a secret word, and keep it in their badge collection. I worked on the app’s screens and drew a set of city illustrations for it.',
+  poap: '<a href="https://poap.xyz/" target="_blank" rel="noopener">POAP</a>, the Proof of Attendance Protocol, turns being there into a badge: each event mints its own as a digital collectible on the blockchain, attendees claim it by tapping an NFC beacon (or with a secret word), keep it in their badge collection, and share the day’s photos in Moments. I worked on the app’s screens and drew a set of city illustrations for it.',
   circus: 'A small circus of characters I painted to try digital painting, after years of working in watercolour and acrylic.',
   'nilda-balino': 'An illustration I painted digitally for the cover of a poetry book by Nilda Baliño.',
   cepheid:
-    'Together with InSTEDD, we built RemoteXpert: a platform that gathers the results of Cepheid’s GeneXpert diagnostic machines around the world and turns them into dashboards for each audience. Doctors follow disease trends, engineers keep the machines running and trainers spot human error, each seeing only what they’re allowed to. It started as a tuberculosis pilot in South Africa and India and grew to more than 2.5 million tests.',
+    'Manas.Tech and InSTEDD built RemoteXpert for Cepheid: a platform that gathers the results of Cepheid’s GeneXpert diagnostic machines around the world and turns them into dashboards for each audience. Doctors follow disease trends, engineers keep the machines running and trainers spot human error, each seeing only what they’re allowed to. I designed its interface, its dashboards and their icons. It started as a tuberculosis pilot in South Africa and India and grew to more than 2.5 million tests.',
   cdx:
-    'CDx (Connected Diagnostics), an initiative by InSTEDD and FIND, connects diagnostic devices so their results reach the people who need them: patients are notified sooner, by SMS where there’s no internet, and health systems can spot outbreaks earlier. Besides the platform’s interface, identity, icons and illustrations, we ran pilots in tuberculosis labs in Vietnam, Peru and India, and I spent ten days in Geneva with the FIND team writing user stories and storyboards.',
+    'CDx (Connected Diagnostics), an initiative by InSTEDD and FIND, connects diagnostic devices so their results reach the people who need them: patients are notified sooner, by SMS where there’s no internet, and health systems can spot outbreaks earlier. I designed the platform’s interface, identity, icons and illustrations. The team ran pilots in tuberculosis labs in Vietnam, Peru and India, and I spent ten days in Geneva with the FIND team writing user stories and storyboards.',
   'el-ojo-de-iberoamerica-platform':
-    'El Ojo de Iberoamérica is one of the biggest advertising creativity awards in Latin America: more than 3,200 pieces from 500 agencies in 25 countries, judged by 300 industry professionals. We’ve built its platform since 2005, from a Flash app on a DVD to the web. In 2021 we redesigned and rebuilt it from scratch as three apps in a little over three months: one for agencies to register their pieces and upload their media, one for judges to watch, vote or abstain, and one for press and public to browse the winners. I also redrew the festival’s logo on the golden ratio.',
+    'El Ojo de Iberoamérica is one of the biggest advertising creativity awards in Latin America: more than 3,200 pieces from 500 agencies in 25 countries, judged by 300 industry professionals. I built its first app in 2005, a Flash app on a DVD, and several versions after it on the web; then, for a while, I only maintained its design, until I took on the whole project myself. In 2021 I redesigned and rebuilt it from scratch as three apps in a little over three months: one for agencies to register their pieces and upload their media, one for judges to watch, vote or abstain, and one for press and public to browse the winners. I also made a separate app for its young talent awards, and redrew the festival’s logo on the golden ratio.',
   everywear:
-    'Everywear is “technology that thinks like a fashion editor”: shoppers list what’s already in their closet, and the platform builds outfits for work, dinner or an evening out by combining their own clothes with pieces from a retailer’s catalog. We designed and built the tools behind it, like the one retailers use to tag their catalog by season, style and body type. About 120,000 women have used it, and shoppers who did converted up to five times more and spent three times as much per order.',
+    'Everywear is “technology that thinks like a fashion editor”: shoppers list what’s already in their closet, and the platform builds outfits for work, dinner or an evening out by combining their own clothes with pieces from a retailer’s catalog. I designed the interfaces of the tools behind it, like the one retailers use to tag their catalog by season, style and body type. About 120,000 women have used it, and shoppers who did converted up to five times more and spent three times as much per order.',
   pluton:
-    'Pluton is Biomakers’ web and mobile platform for physicians to request molecular tests for their cancer patients. We took it over from a previous vendor in mid-2020, fixed the interface on desktop and mobile, moved the backend from PHP to Python and had it in production in under three months. I designed the dashboard of studies by status, tumor and marker, a search with filters on more than 15 data points, and the back office.',
+    'Pluton is Biomakers’ web and mobile platform for physicians to request molecular tests for their cancer patients. Manas.Tech took it over from a previous vendor in mid-2020, fixed the interface on desktop and mobile, moved the backend from PHP to Python and had it in production in under three months. I designed the dashboard of studies by status, tumor and marker, a search with filters on more than 15 data points, and the back office.',
   poirot:
-    'Poirot is an open-source set of tools for collecting and analysing logs, built for InSTEDD. Log entries are grouped into activities, like everything a web request triggered, and Poirot follows them across threads, processes and even applications. I designed its logo and interface, from the activity timeline to the detail view that draws each activity’s process hierarchy next to its log entries.',
+    'Poirot is an open-source set of tools for collecting and analysing logs, built for InSTEDD. Log entries are grouped into activities, like everything a web request triggered, and Poirot follows them across threads, processes and even applications. I designed its logo and interface, from the activity timeline to the detail view that draws each activity’s process hierarchy next to its log entries, and built a few of its visual components.',
   sikoba:
-    'Sikoba is an IOU platform: people in a community grant each other credit lines and settle up months later, so local trade keeps going even when cash is short. The challenge was to turn a trust-based economic model into an app anyone could use. Stores sign up by printing a poster with a QR code, and when two people have no credit line between them, the app finds a path through people they both trust. I designed the app and drew the illustrations that explain how it works. The first version shipped in three months, a day early.',
+    'Sikoba is an IOU platform: people in a community grant each other credit lines and settle up months later, so local trade keeps going even when cash is short. The challenge was to turn a trust-based economic model into an app anyone could use. Stores sign up by printing a poster with a QR code, and when two people have no credit line between them, the app finds a path through people they both trust. I designed its interface and its logo.',
   tugboat:
-    'Tugboat was the first iPhone app for managing Docker Cloud, built because our own engineers wanted to watch their deployments from one screen, on the move. It talks straight to Docker Cloud’s API: switch between accounts with a tap, start or stop whole stacks, and follow service logs in real time. I designed the app, its logo and a simple icon set for getting around. Shortly after it reached the App Store, Docker Cloud shut down, and our little Tugboat was left to drift.',
+    'Tugboat was the first iPhone app for managing Docker Cloud, built because Manas.Tech’s engineers wanted to watch their deployments from one screen, on the move. It talks straight to Docker Cloud’s API: switch between accounts with a tap, start or stop whole stacks, and follow service logs in real time. I designed its interface, its logo and a simple icon set for getting around. Shortly after it reached the App Store, Docker Cloud shut down, and the little Tugboat was left to drift.',
   kuvista:
-    'KuVista is a digital photogrammetric plotter we built for Aeromapa, an Argentine aerial mapping company: desktop software to turn stereo aerial photographs into 3D data, terrain models, contours and orthophotos. It handles huge images as fluidly as an analytical plotter, with nothing more than a mouse (the wheel moves in Z), a keyboard and a single monitor. I designed its icon system, a dense set of tools that had to stay legible at a glance.',
+    'KuVista is a digital photogrammetric plotter Manas.Tech built for Aeromapa, an Argentine aerial mapping company: desktop software to turn stereo aerial photographs into 3D data, terrain models, contours and orthophotos. It handles huge images as fluidly as an analytical plotter, with nothing more than a mouse (the wheel moves in Z), a keyboard and a single monitor. I designed its icon system, a dense set of tools that had to stay legible at a glance.',
   xw:
-    'An internal app I developed for the Wolkowicz chair, where I teach Graphic Design 2 at the University of Buenos Aires, to normalize how we evaluate students using analytic, generic and longitudinal rubrics. I also played around a little with generative AI to give its 404 page a random picture on every visit. It’s also the subject of my thesis for a specialization in university teaching (<a href="https://drive.google.com/file/d/1vfd5hPMIl5k3_hYaV8SrIQR_gjDMaYvA/view" target="_blank" rel="noopener">in Spanish</a>).',
+    'An internal app I designed and built for the Wolkowicz chair, where I teach Graphic Design 2 at the University of Buenos Aires, to normalize how we evaluate students using analytic, generic and longitudinal rubrics. I also played around a little with generative AI to give its 404 page a random picture on every visit. It’s also the subject of my thesis for a specialization in university teaching (<a href="https://drive.google.com/file/d/1vfd5hPMIl5k3_hYaV8SrIQR_gjDMaYvA/view" target="_blank" rel="noopener">in Spanish</a>).',
   commit:
-    'Projects rarely fail to ship; they ship late, over budget and with less than promised, and nobody ends up happy. Commit is an internal tool at Manas that, instead of just tracking where the time went, watches the risk around every commitment and warns you before a deviation happens, not after. Scope mode organizes a project’s activities hierarchically, and in estimation mode each team member gives their own estimate and how confident they are in it, without being biased by the rest.',
+    'Projects rarely fail to ship; they ship late, over budget and with less than promised, and nobody ends up happy. Commit is an internal tool at Manas that, instead of just tracking where the time went, watches the risk around every commitment and warns you before a deviation happens, not after. Scope mode organizes a project’s activities hierarchically, and in estimation mode each team member gives their own estimate and how confident they are in it, without being biased by the rest. I designed its interface.',
   'code-games':
-    'Code Games is a real-time programming game: you code the behaviour of a spaceship and battle other players, changing your strategy while the match is on. It’s built on Ruby to keep the entry barrier low for people new to programming. The look is a galactic battle that nods to Star Wars and 80s arcades like Galaga and Space Invaders, down to a custom 404. Its tournaments had more than 100 players at once, and it’s still used to teach the basics of coding.',
+    'Code Games is a real-time programming game: you code the behaviour of a spaceship and battle other players, changing your strategy while the match is on. It’s built on Ruby to keep the entry barrier low for people new to programming. I designed its interface and drew its look, a nod to 80s arcades like Galaga and Space Invaders, down to a custom 404. Its tournaments had more than 100 players at once, and it’s still used to teach the basics of coding.',
   avancargo:
-    'Avancargo connects trucks with cargo across Latin America: shippers post what they need moved, and carriers, from big fleets to independent truckers, bid on it directly, without middlemen. We designed and built the whole platform from scratch, a web app for shippers and a mobile app for drivers, with a working version in under two and a half months. Today it has more than 20,000 trucks and 5,000 companies on board.',
+    'Avancargo connects trucks with cargo across Latin America: shippers post what they need moved, and carriers, from big fleets to independent truckers, bid on it directly, without middlemen. Manas.Tech built the whole platform from scratch, with a working version in under two and a half months; I designed the interfaces of both its parts, a web app for shippers and a mobile app for drivers. Today it has more than 20,000 trucks and 5,000 companies on board.',
 };
 /** Real galleries and covers, by case id. Cases not listed show placeholder art. */
 const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
+  'microtask-platform': [
+    { stack: Array.from({ length: 4 }, (_, k) => `/projects/microtask-platform/badges/kit-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'The kit ladder: a ranger hat, binoculars, a backpack and a flag on a summit' },
+    { stack: Array.from({ length: 6 }, (_, k) => `/projects/microtask-platform/badges/glory-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'The glory ladder: a banner, a flag on a plinth, a laurel wreath, a bust, a warrior statue and a colossus over a harbour' },
+    { stack: Array.from({ length: 6 }, (_, k) => `/projects/microtask-platform/badges/treasure-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'The treasure ladder: a coin, a money bag, a safe, a chest, a dragon on its hoard and a golden temple' },
+    { stack: Array.from({ length: 6 }, (_, k) => `/projects/microtask-platform/badges/light-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'The light ladder: a match, a candle, a campfire, a lantern, a lighthouse and a sun stone' },
+    { stack: Array.from({ length: 6 }, (_, k) => `/projects/microtask-platform/badges/craft-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'The craft ladder: an origami crane, a fountain pen, a target, a glass vase, a ring and a jewelled egg' },
+    { stack: Array.from({ length: 6 }, (_, k) => `/projects/microtask-platform/badges/navigation-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'The navigation ladder: a compass, a helm pendant, a surveyor’s telescope, a map, a globe and an armillary sphere' },
+    { stack: Array.from({ length: 5 }, (_, k) => `/projects/microtask-platform/badges/legends-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'The legends ladder: a sword through a knot, a lion skin, a three-headed dog, a gorgon and a kraken' },
+    { stack: Array.from({ length: 6 }, (_, k) => `/projects/microtask-platform/badges/shelter-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'The shelter ladder: a sleeping bag, a tent, a camp, a log cabin, a fort and a castle on a mountain' },
+    { stack: Array.from({ length: 6 }, (_, k) => `/projects/microtask-platform/badges/speed-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'The speed ladder: a lizard running on water, a hummingbird, a dolphin, a gazelle, a cheetah and a falcon' },
+    { stack: Array.from({ length: 6 }, (_, k) => `/projects/microtask-platform/badges/restoration-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'The restoration ladder: a patched teddy bear, a pocket watch, a classic car, a portrait on an easel, a mended column and a phoenix' },
+    { stack: Array.from({ length: 14 }, (_, k) => `/projects/microtask-platform/badges/single-${k + 1}.webp`), ratio: '1 / 1', size: '512x512', span: 2, alt: 'Badges of their own: a maze, a gold pan, a machete, a padlock, an instant camera, a mended bowl, a parachutist, a coconut drink, an owl, a rescue dog, an ant in amber, scales, a chameleon and a cookie jar' },
+    { src: '/projects/microtask-platform/crew.webp', ratio: '1 / 1', size: '894x526', fit: 'contain', span: 2, alt: 'The crew: five explorers, arm in arm' },
+    { src: '/projects/microtask-platform/scout.webp', ratio: '1 / 1', size: '886x602', fit: 'contain', span: 2, alt: 'A scout pointing the way through binoculars' },
+    { src: '/projects/microtask-platform/traveler.webp', ratio: '1 / 1', size: '407x521', fit: 'contain', span: 2, alt: 'A traveller carrying all her gear' },
+    { src: '/projects/microtask-platform/map-reader.webp', ratio: '1 / 1', size: '416x542', fit: 'contain', span: 2, alt: 'A kid reading a treasure map' },
+    { src: '/projects/microtask-platform/camper.webp', ratio: '1 / 1', size: '743x491', fit: 'contain', span: 2, alt: 'A camper having a coffee by the stove' },
+    { src: '/projects/microtask-platform/archaeologist.webp', ratio: '1 / 1', size: '605x480', fit: 'contain', span: 2, alt: 'An archaeologist brushing off a jug' },
+    { src: '/projects/microtask-platform/signpost.webp', ratio: '1 / 1', size: '426x623', fit: 'contain', span: 2, alt: 'A signpost with a skull at its foot' },
+    { src: '/projects/microtask-platform/climber.webp', ratio: '1 / 1', size: '1304x2451', fit: 'contain', span: 2, alt: 'A climber on an ice wall' },
+    { src: '/projects/microtask-platform/lighthouse-keeper.webp', ratio: '1 / 1', size: '698x1758', fit: 'contain', span: 2, alt: 'A keeper waving from a lighthouse' },
+    { src: '/projects/microtask-platform/seagull.webp', ratio: '1 / 1', size: '480x298', fit: 'contain', span: 2, alt: 'A seagull' },
+    { src: '/projects/microtask-platform/submarine.webp', ratio: '1 / 1', size: '740x450', fit: 'contain', span: 2, alt: 'A toy submarine' },
+    { src: '/projects/microtask-platform/rocket.webp', ratio: '1 / 1', size: '587x688', fit: 'contain', span: 2, alt: 'An astronaut next to a rocket' },
+    { src: '/projects/microtask-platform/astronaut.webp', ratio: '1 / 1', size: '426x388', fit: 'contain', span: 2, alt: 'An astronaut floating on a tether' },
+    { src: '/projects/microtask-platform/ufo.webp', ratio: '1 / 1', size: '920x1124', fit: 'contain', span: 2, alt: 'An alien in a flying saucer' },
+    { src: '/projects/microtask-platform/mission-control.webp', ratio: '1 / 1', size: '506x568', fit: 'contain', span: 2, alt: 'Mission control' },
+    { src: '/projects/microtask-platform/blueprint.webp', ratio: '1 / 1', size: '710x588', fit: 'contain', span: 2, alt: 'A designer drawing at a drafting table' },
+    { src: '/projects/microtask-platform/map-forest.webp', ratio: '2048 / 768', size: '2048x768', span: 6, alt: 'A forest with cabins, tents and campfires along a river' },
+    { src: '/projects/microtask-platform/map-ice.webp', ratio: '2048 / 768', size: '2048x768', span: 3, alt: 'An ice field with igloos, penguins and polar bears' },
+    { src: '/projects/microtask-platform/map-desert.webp', ratio: '2048 / 768', size: '2048x768', span: 3, alt: 'A desert with a pyramid, oases and camels' },
+    { src: '/projects/microtask-platform/map-ocean.webp', ratio: '2048 / 768', size: '2048x768', span: 3, alt: 'An ocean with islands, sharks and a skeleton rowing a boat' },
+    { src: '/projects/microtask-platform/map-jungle.webp', ratio: '2048 / 768', size: '2048x768', span: 3, alt: 'A jungle with rivers, ruins and monkeys' },
+    { src: '/projects/microtask-platform/map-mountain.webp', ratio: '2048 / 768', size: '2048x768', span: 3, alt: 'A trail up into the snow, with tents, eagles and a yeti' },
+    { src: '/projects/microtask-platform/map-lava.webp', ratio: '2048 / 768', size: '2048x768', span: 3, alt: 'Lava fields around an altar' },
+    { src: '/projects/microtask-platform/diver.webp', ratio: '2880 / 1920', span: 6, alt: 'A diver on the sea floor, linked to a boat above, next to an octopus guarding a chest' },
+  ],
+  'whimsical-farming-kit': [
+    { src: '/projects/whimsical-farming-kit/cards.webp', ratio: '2408 / 1808', span: 6, alt: 'Radish, tomato, cucumber and onion cards laid out, with notes on how to read them: what you can grow, when to plant and harvest, beneficial companions and how far apart to sow' },
+    { src: '/projects/whimsical-farming-kit/vegetables.svg', ratio: '569.62 / 728.99', span: 4, start: 2, fit: 'contain', alt: 'Vegetable illustrations: a butternut squash, a cucumber, an ear of corn, a carrot, a head of garlic, a tomato and broccoli' },
+  ],
+  preome: [
+    { src: '/projects/preome/cannon.webp', ratio: '734 / 857', size: '734x857', span: 3, alt: 'A character in a red suit peeking out of a cannon with a lit fuse' },
+    { src: '/projects/preome/laptops.webp', ratio: '884 / 874', size: '884x874', span: 3, alt: 'One character floats above the clouds typing on a laptop while another, in blue, looks up from his own' },
+    { src: '/projects/preome/mailbox.webp', ratio: '450 / 542', size: '450x542', span: 2, alt: 'A mailbox with its red flag up' },
+    { src: '/projects/preome/wave.webp', ratio: '577 / 620', size: '577x620', span: 2, alt: 'The character waving from a ladder' },
+    { src: '/projects/preome/thinking.webp', ratio: '562 / 617', size: '562x617', span: 2, alt: 'The character on the ladder, thinking' },
+    { src: '/projects/preome/fallen.webp', ratio: '731 / 593', size: '731x593', span: 2, start: 3, alt: 'The blue character fallen head-first into a cracked floor, his hat beside him' },
+  ],
+  'manas-tech-internal-tools': [
+    { src: '/projects/manas-tools/tech-radar-radar.webp', ratio: '1545 / 933', span: 3, alt: 'Tech radar: technologies plotted by stage of adoption, with Crystal selected and the people who know it' },
+    { src: '/projects/manas-tools/tech-radar-staff.webp', ratio: '1545 / 933', span: 3, alt: 'Tech radar: each person and the technologies they have worked with' },
+    { src: '/projects/manas-tools/career-garden-raci.webp', ratio: '1920 / 1244', span: 3, alt: 'Career garden: the RACI table of every function and role, and the people in each role' },
+    { src: '/projects/manas-tools/career-garden-garden.webp', ratio: '1920 / 1244', span: 3, alt: 'Career garden: one person’s roles drawn as a garden of paths and trees' },
+    { src: '/projects/manas-tools/rubrics-dashboard.webp', ratio: '1491 / 1203', span: 3, alt: 'Competencies rubric: a person’s level, its composition and a snowflake of every track, with the signals for Mobile' },
+    { src: '/projects/manas-tools/rubrics-review.webp', ratio: '1491 / 934', span: 3, alt: 'Competencies rubric: asking teammates to review a track' },
+    { src: '/projects/manas-tools/compensation-1.webp', ratio: '1571 / 931', span: 3, alt: 'Compensation tool: basic salary set by the cost of living in each country' },
+    { src: '/projects/manas-tools/compensation-2.webp', ratio: '1571 / 931', span: 3, alt: 'Compensation tool: the competencies component, track by track' },
+    { src: '/projects/manas-tools/asignum.webp', ratio: '1492 / 1567', span: 3, alt: 'Asignum: a round of peer review, handing out raises to each colleague from the amount available' },
+    { src: '/projects/manas-tools/project-genome.webp', ratio: '1918 / 932', span: 3, alt: 'Project genome: a project’s traits on a radar against what the team prefers, with its overall fit score' },
+    { src: '/projects/manas-tools/proposal-1.webp', ratio: '1919 / 933', span: 3, alt: 'Proposal builder: the roadmap section, with phases and a timeline' },
+    { src: '/projects/manas-tools/proposal-2.webp', ratio: '1919 / 933', span: 3, alt: 'Proposal builder: scope, with a diagram drawn in Mermaid' },
+    { src: '/projects/manas-tools/proposal-3.webp', ratio: '1919 / 933', span: 3, alt: 'Proposal builder: a related case study with its gallery' },
+    { src: '/projects/manas-tools/proposal-4.webp', ratio: '1919 / 933', span: 3, alt: 'Proposal builder: budget settings, from production readiness to design reviews' },
+  ],
+  'instedd-platform': [
+    { src: '/projects/instedd/logos.webp', ratio: '1950 / 1354', span: 6, fit: 'contain', alt: 'The logos, as one family: HealthCheck, Resource Map, Surveda, Aida, Verboice and Planwise' },
+    { src: '/projects/instedd/aida-analytics.webp', ratio: '1920 / 1118', span: 6, alt: 'AIDA: a bot’s analytics, active users, messages and the use of each skill' },
+    { src: '/projects/instedd/aida-decision-tree.webp', ratio: '1920 / 1626', span: 3, alt: 'AIDA: a decision tree skill, guiding the user through questions' },
+    { src: '/projects/instedd/aida-language-detector.webp', ratio: '1920 / 1400', span: 3, alt: 'AIDA: the language detector, so each user is answered in their own language' },
+    { src: '/projects/instedd/aida-human-override.webp', ratio: '1920 / 2211', span: 3, alt: 'AIDA: human override, forwarding the conversation to a person on certain keywords or hours' },
+    { src: '/projects/instedd/aida-test.webp', ratio: '1920 / 1739', span: 3, alt: 'AIDA: trying the bot out in a chat window' },
+    { src: '/projects/instedd/aida-variables.webp', ratio: '1920 / 1327', span: 3, alt: 'AIDA: variables, with their values per language' },
+    { src: '/projects/instedd/aida-log-detail.webp', ratio: '1920 / 1501', span: 3, alt: 'AIDA: the log of a skill, occurrences over time and who triggered it' },
+    { src: '/projects/instedd/surveda-surveys.webp', ratio: '1920 / 2024', span: 3, alt: 'Surveda: every survey in a project, with its progress toward target' },
+    { src: '/projects/instedd/surveda-schedule.webp', ratio: '1920 / 2030', span: 3, alt: 'Surveda: setting up a survey, step by step, here the call schedule' },
+    { src: '/projects/instedd/surveda-cockpit.webp', ratio: '1920 / 3566', span: 2, start: 2, alt: 'Surveda: a running survey’s overview, completes, success rate, retries and queue size' },
+    { src: '/projects/instedd/surveda-questionnaire.webp', ratio: '1920 / 2428', span: 3, alt: 'Surveda: the questionnaire editor, one question for SMS, voice and web at once' },
+    { src: '/projects/instedd/surveda-modes.webp', ratio: '1920 / 1736', span: 3, alt: 'Surveda: a questionnaire’s contents in each mode and language' },
+    { src: '/projects/instedd/surveda-channels.webp', ratio: '1920 / 1451', span: 3, alt: 'Surveda: a channel’s usage, calls and messages by week' },
+    { src: '/projects/instedd/planwise-projects.webp', ratio: '1920 / 1739', span: 3, alt: 'Planwise: projects by country, each with its map of coverage' },
+    { src: '/projects/instedd/planwise-actions.webp', ratio: '1920 / 1739', span: 3, alt: 'Planwise: the actions a plan may take, building new facilities or upgrading existing ones, on a map of Kenya' },
+    { src: '/projects/instedd/planwise-scenarios-chart.webp', ratio: '1920 / 1358', span: 3, alt: 'Planwise: suggested scenarios, plotted by cost against people reached' },
+    { src: '/projects/instedd/planwise-subscenario.webp', ratio: '1920 / 1271', span: 3, alt: 'Planwise: one scenario on the map, with the facilities it builds and the people it reaches' },
+    { src: '/projects/instedd/ill-office.svg', ratio: '150 / 113', span: 3, fit: 'contain', alt: 'Illustration: a health worker at a laptop, two colleagues standing by, on a yellow floor' },
+    { src: '/projects/instedd/ill-clinic.svg', ratio: '162 / 130', span: 3, fit: 'contain', alt: 'Illustration: a doctor crouching by a drip stand, a mother with her children and a hen' },
+    { src: '/projects/instedd/ill-lab.svg', ratio: '148 / 127', span: 3, fit: 'contain', alt: 'Illustration: a lab technician at a microscope, another reading a sample, a third crouching on green floors' },
+    { src: '/projects/instedd/ill-families.svg', ratio: '158 / 139', span: 3, fit: 'contain', alt: 'Illustration: an old man with a cane, a baby and a pregnant woman, each on their own coloured floor' },
+  ],
+  citta: [
+    { src: '/projects/citta/financial-model.webp', ratio: '966 / 738', span: 6, alt: 'The financial model: a Sankey diagram from hours to billing, then costs, salaries, contributions, expenses, taxes and reserves, with a sparkline for each line item' },
+    { src: '/projects/citta/scenarios.webp', ratio: '966 / 694', span: 3, alt: 'Scenarios: estimated billable hours against baseline, average and ideal rises, from exchange rate, devaluation, inflation and margin' },
+    { src: '/projects/citta/availability.webp', ratio: '966 / 609', span: 3, alt: 'Availability: one person’s billable, non-billable and uncovered hours by week, against the rise targets' },
+    { src: '/projects/citta/expenses.webp', ratio: '966 / 1079', span: 4, start: 2, alt: 'Expenses: a bar of unknown, approved, spent and pending, over a table of each expense with its receipts expanded' },
+  ],
+  'gates-report': [
+    { src: '/projects/gates-report/surveillance.webp', ratio: '2312 / 2107', span: 3, size: '2312x2107', alt: 'Surveillance cycle: data sources from health programs to the general population feed a surveillance database, which returns operational outputs through expert analysis, research and crowdsourcing' },
+    { src: '/projects/gates-report/telemedicine.webp', ratio: '2195 / 2072', span: 3, size: '2195x2072', alt: 'A patient reaches health and care centers by video or voice consultation through WHP Telemedicine, with records in REMEDI and TB adherence tracked in MOTECH' },
+    { src: '/projects/gates-report/health-facilities.webp', ratio: '1949 / 1682', span: 3, size: '1949x1682', alt: 'Mother and children and WHP health facilities, linked to the REMEDI, TB tracking and MOTECH databases' },
+    { src: '/projects/gates-report/metadata-pump.webp', ratio: '1677 / 1676', span: 3, size: '1677x1676', alt: 'Metadata repository as a metaphor: systems are pumps, data is water, databases are buckets' },
+    { src: '/projects/gates-report/integration-loop.webp', ratio: '2100 / 2113', span: 4, start: 2, size: '2100x2113', alt: 'The integration loop: guess the standards, implement, find problems, integrate, choose standards and refactor, until systems interoperate' },
+  ],
+  thinkindot: [
+    { src: '/projects/thinkindot/front-page.webp', ratio: '1440 / 1525', span: 6, alt: 'Editing a live front page: a featured block selected over the page, with Publish and the editors working on it at the top' },
+    { src: '/projects/thinkindot/story.webp', ratio: '1440 / 1705', span: 3, alt: 'The story editor: kicker, headline, summary, gallery and body, with authors, comments, tags and categories on the side' },
+    { src: '/projects/thinkindot/placements.webp', ratio: '1440 / 1705', span: 3, alt: 'The same story previewed in every front-page module it can take, site by site, ticked on or off' },
+    { src: '/projects/thinkindot/templates.webp', ratio: '1440 / 1415', span: 4, start: 2, alt: 'The template library: front-page layouts by section, with the published ones marked' },
+  ],
+  userman: [
+    { src: '/projects/userman/logo-sheet.svg', ratio: '496.8 / 230.68', span: 6, alt: 'The Userman logo: a purple, one-eyed octopus next to the name and the line “Your teams, across services”, with its construction drawn small underneath' },
+    { src: '/projects/userman/integrations.webp', ratio: '2380 / 1614', span: 6, alt: 'A power strip with a coloured cable plugged in for each service: Google, Slack, Twitter, GitHub, Trello and Bitbucket' },
+    { src: '/projects/userman/alarm.webp', ratio: '792 / 822', size: '792x822', span: 2, alt: 'An alarm bell' },
+    { src: '/projects/userman/robot-arm.webp', ratio: '792 / 822', size: '792x822', span: 2, alt: 'A robot arm picking up a user' },
+    { src: '/projects/userman/battery.webp', ratio: '792 / 822', size: '792x822', span: 2, alt: 'A battery in its clamp' },
+    { src: '/projects/userman/support.webp', ratio: '792 / 821', size: '792x821', span: 2, alt: 'A support badge with service icons' },
+    { src: '/projects/userman/rocket.webp', ratio: '792 / 821', size: '792x821', span: 2, alt: 'A rocket taking off' },
+    { src: '/projects/userman/plug.webp', ratio: '792 / 821', size: '792x821', span: 2, alt: 'A plug in a wall socket' },
+  ],
+  agendame: [
+    { src: '/projects/agendame/logo-sheet.svg', ratio: '501.39 / 270.33', span: 6, alt: 'The Agendame logo: “agenda” in dark grey, and “me” in white on a red, tilted calendar page, with its construction drawn small underneath' },
+  ],
+  equilibria: [
+    { src: '/projects/equilibria/new-game.webp', ratio: '1008 / 1263', span: 4, start: 2, alt: 'Setting up a new pirates game: players, rounds and rules, with the game explained alongside' },
+    { src: '/projects/equilibria/proposal.webp', ratio: '1008 / 873', span: 3, alt: 'The pirates game: the captain’s proposal for splitting the coins, to accept or reject' },
+    { src: '/projects/equilibria/accepted.webp', ratio: '1008 / 873', span: 3, alt: 'The proposal was accepted: who got what, and who was thrown overboard' },
+    { src: '/projects/equilibria/goods-setup.webp', ratio: '966 / 1445', span: 3, alt: 'Setting up a public goods game: players, rounds, breaks, the pot multiplier, and whether rewards and punishments are allowed' },
+    { src: '/projects/equilibria/goods-overview.webp', ratio: '966 / 1205', span: 3, alt: 'The host’s view of a public goods game: each player’s contribution, retribution, rewards and punishments, round by round, with the rules editable between rounds' },
+    { src: '/projects/equilibria/goods-contribution.webp', ratio: '966 / 747', span: 2, alt: 'A player chooses how many tokens to put in the public pot' },
+    { src: '/projects/equilibria/goods-round.webp', ratio: '966 / 747', span: 2, alt: 'Round finished: your share of the pot, and what everyone else put in' },
+    { src: '/projects/equilibria/goods-retribution.webp', ratio: '966 / 747', span: 2, alt: 'Rewards and punishments round: tokens given to the contributors or taken from those who held back' },
+    { src: '/projects/equilibria/guess-lobby.webp', ratio: '966 / 703', span: 2, alt: 'Guess 2/3 of the average: waiting for players, with a link to share' },
+    { src: '/projects/equilibria/guess-play.webp', ratio: '966 / 703', span: 2, alt: 'Guess 2/3 of the average: choosing a number between 0 and 100' },
+    { src: '/projects/equilibria/guess-results.webp', ratio: '966 / 703', span: 2, alt: 'Guess 2/3 of the average: every guess on a scale, with the average, two thirds of it and a dart on the board' },
+    { src: '/projects/equilibria/icons.svg', ratio: '473.96 / 245.5', span: 4, alt: 'An icon for each game: a blackboard, a stag, champagne, a pirate flag, a cake, a gavel and a stack of coins' },
+    { src: '/projects/equilibria/drawings.webp', ratio: '1787 / 1823', span: 2, alt: 'Line drawings for the games’ backgrounds: a head, an office chair, mechanisms and a vault door' },
+  ],
   fruits: [
-    { src: '/projects/fruits/sea-monster.svg', ratio: '1 / 1', span: 4, start: 2, alt: 'A green sea monster with a worried face' },
-    { src: '/projects/fruits/cast.svg', ratio: '483.52 / 123.87', span: 4, start: 2, alt: 'The whole cast: a purple bug, a lobster, an orange monster, a slug and the sea monster' },
+    { src: '/projects/fruits/bug.svg', ratio: '1 / 1', span: 2, fit: 'contain', alt: 'A small purple bug' },
+    { src: '/projects/fruits/lobster.svg', ratio: '1 / 1', span: 2, fit: 'contain', alt: 'A red lobster with raised claws' },
+    { src: '/projects/fruits/orange-monster.svg', ratio: '1 / 1', span: 2, fit: 'contain', alt: 'A shaggy orange monster with horns' },
+    { src: '/projects/fruits/slug.svg', ratio: '1 / 1', span: 2, fit: 'contain', alt: 'A yellow slug, mouth wide open' },
+    { src: '/projects/fruits/sea-creature.svg', ratio: '1 / 1', span: 2, fit: 'contain', alt: 'A green sea monster with a worried face' },
   ],
   poap: [
-    { src: '/projects/poap/collection.webp', ratio: '360 / 640', size: '360x640', span: 2, alt: 'My collection: every badge you’ve claimed, by year' },
-    { src: '/projects/poap/badge.webp', ratio: '360 / 638', size: '360x638', span: 2, alt: 'A badge: the event, where and when, and who else was there' },
-    { src: '/projects/poap/claim.webp', ratio: '360 / 640', size: '360x640', span: 2, alt: 'Claiming a badge with the event’s secret word' },
+    { src: '/projects/poap/collection-dark.webp', ratio: '720 / 1280', size: '720x1280', span: 2, alt: 'My collection: every badge you’ve claimed, by year, under your wallet address' },
+    { src: '/projects/poap/claim-nfc.webp', ratio: '720 / 1280', size: '720x1280', span: 2, alt: 'Claiming a badge by tapping the phone on the event’s NFC beacon' },
+    { src: '/projects/poap/moments.webp', ratio: '720 / 1280', size: '720x1280', span: 2, alt: 'Moments: the photos attendees shared from an event, under its badge' },
     { src: '/projects/poap/crane.svg', ratio: '300 / 156', span: 3, alt: 'Illustration: a crane truck stacking coloured blocks in front of a city' },
     { src: '/projects/poap/cathedral-bus.svg', ratio: '300 / 156', span: 3, alt: 'Illustration: an equestrian statue, a cathedral and a double-decker bus' },
     { src: '/projects/poap/billboard.svg', ratio: '300 / 156', span: 3, alt: 'Illustration: a street of shops under a big yellow billboard' },
@@ -174,26 +335,26 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
     { src: '/projects/cepheid/screen-05.webp', ratio: '1190 / 1113', span: 3, alt: 'Sharing request: asking another organization for access to its results' },
   ],
   cdx: [
-    { src: '/projects/cdx/illustration.svg', ratio: '347 / 110', size: '347x84', span: 6, fit: 'contain', alt: 'Illustration: from lab devices to the cloud to health workers' },
-    { src: '/projects/cdx/logo.svg', ratio: '1 / 1', size: '474x229', span: 2, fit: 'contain', alt: 'The CDx logo' },
-    { src: '/projects/cdx/icons.svg', ratio: '1 / 1', size: '448x427', span: 2, fit: 'contain', alt: 'The icon system: 2px weight on a 72px grid' },
-    { src: '/projects/cdx/icon-grid.svg', ratio: '1 / 1', size: '289x289', span: 2, fit: 'contain', alt: 'An icon on its keyline grid' },
     { src: '/projects/cdx/screen-02.webp', ratio: '1272 / 1130', span: 3, alt: 'Device models edition: manufacturers update and define device models' },
     { src: '/projects/cdx/screen-04.webp', ratio: '1272 / 1240', span: 3, alt: 'Sites hierarchy map view: health centres and hospitals by location' },
     { src: '/projects/cdx/screen-01.webp', ratio: '1272 / 2700', span: 3, alt: 'Selected context status: finding a hospital or healthcare provider by location' },
     { src: '/projects/cdx/screen-03.webp', ratio: '1272 / 1686', span: 3, alt: 'Bug fixing manifests: a detailed log of how device data is handled' },
+    { src: '/projects/cdx/logo.svg', ratio: '1 / 1', size: '474x229', span: 2, fit: 'contain', alt: 'The CDx logo' },
+    { src: '/projects/cdx/icons.svg', ratio: '1 / 1', size: '448x427', span: 2, fit: 'contain', alt: 'The icon system: 2px weight on a 72px grid' },
+    { src: '/projects/cdx/icon-grid.svg', ratio: '1 / 1', size: '289x289', span: 2, fit: 'contain', alt: 'An icon on its keyline grid' },
+    { src: '/projects/cdx/illustration.svg', ratio: '347 / 110', size: '347x84', span: 6, fit: 'contain', alt: 'Illustration: from lab devices to the cloud to health workers' },
   ],
   'el-ojo-de-iberoamerica-platform': [
-    { src: '/projects/el-ojo/inscription-piece.webp', ratio: '2560 / 2111', span: 6, alt: 'The data sheet of a piece being judged' },
-    { src: '/projects/el-ojo/logo.svg', ratio: '900 / 600', span: 3, fit: 'contain', alt: 'The festival’s logo, redrawn on the golden ratio' },
-    { src: '/projects/el-ojo/voting-category.webp', ratio: '2560 / 1785', span: 3, alt: 'A category round: the nominated pieces and the time left to vote' },
+    { src: '/projects/el-ojo/voting-category.webp', ratio: '2560 / 1785', span: 6, alt: 'A category round: the nominated pieces and the time left to vote' },
     { src: '/projects/el-ojo/voting-inscription.webp', ratio: '2560 / 1830', span: 3, alt: 'Voting on a piece' },
     { src: '/projects/el-ojo/voting-abstain.webp', ratio: '2560 / 1723', span: 3, alt: 'Abstaining, with a short reason' },
-    { src: '/projects/el-ojo/inscription-list.webp', ratio: '2560 / 2780', span: 3, alt: 'Every entry in the contest at a glance' },
-    { src: '/projects/el-ojo/inscription-assets.webp', ratio: '2560 / 3699', span: 3, alt: 'Uploading a campaign’s media' },
+    { src: '/projects/el-ojo/inscription-piece.webp', ratio: '2560 / 2111', span: 2, alt: 'The data sheet of a piece being judged' },
+    { src: '/projects/el-ojo/inscription-list.webp', ratio: '2560 / 2780', span: 2, alt: 'Every entry in the contest at a glance' },
+    { src: '/projects/el-ojo/inscription-assets.webp', ratio: '2560 / 3699', span: 2, alt: 'Uploading a campaign’s media' },
     { src: '/projects/el-ojo/content-categories.webp', ratio: '562 / 999', size: '562x999', span: 2, alt: 'Content app: award categories' },
     { src: '/projects/el-ojo/content-category.webp', ratio: '562 / 999', size: '562x999', span: 2, alt: 'Content app: a category' },
     { src: '/projects/el-ojo/content-inscription.webp', ratio: '562 / 999', size: '562x999', span: 2, alt: 'Content app: a winning piece' },
+    { src: '/projects/el-ojo/logo.svg', ratio: '900 / 600', span: 2, start: 3, fit: 'contain', alt: 'The festival’s logo, redrawn on the golden ratio' },
   ],
   everywear: [
     { src: '/projects/everywear/items-selected.webp', ratio: '2880 / 2256', span: 6, alt: 'A retailer’s catalog, with several items selected for tagging' },
@@ -210,9 +371,7 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
   ],
   kuvista: [
     { src: '/projects/kuvista/icons.svg', ratio: '970 / 536', span: 6, fit: 'contain', alt: 'KuVista’s icon system' },
-    { src: '/projects/kuvista/80000.jpg', ratio: '1 / 1', size: '900x900', span: 2, alt: 'Aerial photograph at 1:80,000' },
-    { src: '/projects/kuvista/20000.jpg', ratio: '1 / 1', size: '900x900', span: 2, alt: 'The same area at 1:20,000' },
-    { src: '/projects/kuvista/8500.jpg', ratio: '1 / 1', size: '900x900', span: 2, alt: 'And at 1:8,500' },
+    { src: '/projects/kuvista/20000.jpg', ratio: '1 / 1', size: '900x900', span: 2, alt: 'An aerial photograph at 1:20,000, the kind KuVista works on' },
   ],
   pluton: [
     { src: '/projects/pluton/screen-01.webp', ratio: '2880 / 2700', span: 6, alt: 'Dashboard: studies by status, and the most frequent tumors and markers' },
@@ -235,15 +394,14 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
     { src: '/projects/tugboat/stack-timeline-expanded.webp', ratio: '1500 / 2668', span: 2, alt: 'A stack’s timeline' },
     { src: '/projects/tugboat/stack-stackfile.webp', ratio: '1500 / 2668', span: 2, alt: 'A stack’s stackfile' },
     { src: '/projects/tugboat/service-containers.webp', ratio: '1500 / 2668', span: 2, alt: 'A service’s containers' },
-    { src: '/projects/tugboat/accounts.webp', ratio: '1500 / 2668', span: 2, alt: 'Switching between Docker Cloud accounts' },
     { src: '/projects/tugboat/menu.webp', ratio: '1500 / 2668', span: 2, alt: 'The menu' },
   ],
   commit: [
     { src: '/projects/commit/screen-01.webp', ratio: '2880 / 3012', span: 3, alt: 'Scope mode: the project’s activities, organized hierarchically' },
     { src: '/projects/commit/screen-02.webp', ratio: '2880 / 2256', span: 3, alt: 'Estimation mode: each team member’s estimates and confidence' },
     { src: '/projects/commit/increments.webp', ratio: '2880 / 2016', span: 6, alt: 'Planning: work items grouped into increments, each with its hours against capacity, next to the backlog' },
-    { src: '/projects/commit/board.webp', ratio: '1440 / 1188', size: '1440x1188', span: 3, alt: 'Board: work items by state, with one item’s accrued hours broken down by person' },
     { src: '/projects/commit/tracking.webp', ratio: '1440 / 1488', size: '1440x1488', span: 3, alt: 'Tracking: accrued against estimated hours for every item, and each item’s status by discipline' },
+    { src: '/projects/commit/board.webp', ratio: '1440 / 1188', size: '1440x1188', span: 3, alt: 'Board: work items by state, with one item’s accrued hours broken down by person' },
   ],
   'code-games': [
     { src: '/projects/code-games/home.webp', ratio: '2016 / 4806', span: 3, alt: 'Home: a one-page site with a galactic battle theme' },
@@ -258,11 +416,21 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
     { src: '/projects/avancargo/screen-mobile01.webp', ratio: '510 / 910', size: '510x910', span: 2, alt: 'Driver’s view: cargo offers to apply to' },
     { src: '/projects/avancargo/screen-mobile02.webp', ratio: '510 / 910', size: '510x910', span: 2, alt: 'Driver’s view: the shipment’s route and distance' },
     { src: '/projects/avancargo/screen-mobile03.webp', ratio: '510 / 910', size: '510x910', span: 2, alt: 'Driver’s view: cargo type and special requirements' },
+    { src: '/projects/avancargo/icon-grid.svg', ratio: '1 / 1', size: '480x480', span: 3, fit: 'contain', alt: 'A steering wheel icon on its 24px grid' },
+    { src: '/projects/avancargo/icons.svg', ratio: '198 / 144', size: '594x432', span: 3, fit: 'contain', alt: 'The icon set: trucks, trailers, cargo, crates, grain and tankers' },
   ],
 };
 /** The thumbnail card shows the case's first screen (skipping logos and icon sheets). */
-const coverOf = (shots: Omit<Shot, 'seed'>[] | undefined) =>
-  shots?.map((s) => s.src ?? s.stack?.[0]).find((src) => src && !src.endsWith('.svg'));
+/** How many loose prints a small piece shows on its table; the rest go into a pile after them. */
+export const LOOSE_MAX = 5;
+/** The pictures a project shows at first glance: for a small piece, only the prints on its table
+ *  (not what's in its pile); and of a ladder or stack, only the card on top. */
+const visibleOf = (shots: Omit<Shot, 'seed'>[] | undefined, minor: boolean) =>
+  (minor && shots && shots.length > LOOSE_MAX + 1 ? shots.slice(0, LOOSE_MAX) : shots ?? [])
+    // A small piece's ladder shows its top badge (the last); a gallery's pile shows its first picture on top.
+    .map((s) => ({ src: s.src ?? (minor ? s.stack?.[s.stack.length - 1] : s.stack?.[0]), ratio: s.ratio, fit: s.fit }));
+const coverOf = (shots: Omit<Shot, 'seed'>[] | undefined, minor: boolean) =>
+  visibleOf(shots, minor).map((s) => s.src).find((src) => src && !src.endsWith('.svg'));
 
 const slug = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -276,7 +444,8 @@ export const PROJECTS: Project[] = CASES.map(([title, tags, subtitle], i) => {
     description: DESCRIPTIONS[slug(title)] ?? PLACEHOLDER,
     tags,
     cover: base + 1,
-    coverSrc: coverOf(GALLERIES[slug(title)]),
+    coverSrc: coverOf(GALLERIES[slug(title)], MINOR.has(slug(title))),
+    minor: MINOR.has(slug(title)),
     shots: (GALLERIES[slug(title)] ?? LAYOUTS[i % LAYOUTS.length]).map((l, k) => ({ ...l, seed: base + 1 + k })),
   };
 });
@@ -286,13 +455,19 @@ export type Card =
   | { kind: 'thumb'; seed: number; src?: string; w: number; h: number; eyebrow: string; title: string; text: string }
   | { kind: 'text'; w: number; h: number; eyebrow?: string; title: string; text?: string; big?: boolean };
 
-const LINES = [
-  'Sed do eiusmod tempor incididunt.',
-  'Ut labore et dolore magna aliqua.',
-  'Quis nostrud exercitation ullamco.',
-  'Duis aute irure dolor in reprehenderit.',
-  'Excepteur sint occaecat cupidatat.',
-];
+/** Every real gallery picture (no SVGs or icon mats), with its aspect ratio, for the photo cards on the table. */
+// Only pictures you can see on the page (nothing hidden in a pile or under a stack's top card).
+const POOL = PROJECTS.flatMap((p) =>
+  visibleOf(p.shots, p.minor)
+    .filter((sh) => !sh.fit)
+    .map(({ src, ratio }) => ({ src, ratio }))
+    .filter((sh): sh is { src: string; ratio: string } => !!sh.src && !sh.src.endsWith('.svg'))
+    .map(({ src, ratio }) => {
+      const [a, b = 1] = ratio.split('/').map(Number);
+      return { id: p.id, src, r: a / b };
+    }),
+);
+const WITH_PICTURES = PROJECTS.filter((p) => p.coverSrc && KICKERS[p.id]);
 
 /** Real pictures for the table (in /public/table), sized to their aspect ratio. */
 const TABLE_PHOTOS: { src: string; w: number; h: number }[] = [
@@ -308,23 +483,50 @@ const TABLE_PHOTOS: { src: string; w: number; h: number }[] = [
  * `count` is the total; the real pictures are always included.
  */
 export function makeCards(count: number, rand: () => number): Card[] {
-  const cards: Card[] = [{ kind: 'photo', seed: PROJECTS[0].cover, w: 260, h: 180 }];
+  // Shuffled copies, drawn from in turn so the same picture or case doesn't land twice.
+  const shuffled = <T,>(xs: T[]) => xs.map((x) => [rand(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+  const pics = shuffled(POOL);
+  const cases = shuffled(WITH_PICTURES);
+  const notes = shuffled(PROJECTS.filter((p) => KICKERS[p.id]));
+  // At most one card per project, whatever its kind; stats don't repeat either.
+  const used = new Set<string>();
+  const next = <T extends { id: string }>(xs: T[]) => {
+    const x = xs.find((x) => !used.has(x.id));
+    if (x) used.add(x.id);
+    return x;
+  };
+  const stats = shuffled<[number, string]>([[new Date().getFullYear() - 2006, 'years teaching'], [PROJECTS.length, 'cases'], [SKILLS.length, 'skills']]);
+  const photo = (): Card | null => {
+    const x = next(pics);
+    if (!x) return null;
+    // About 200px on the long side, at the picture's own proportions.
+    const w = Math.round(x.r >= 1 ? 220 + rand() * 40 : 170 * Math.max(x.r, 0.6) / 0.75);
+    return { kind: 'photo', seed: 0, src: x.src, w, h: Math.round(w / x.r) };
+  };
+  const thumb = (): Card | null => {
+    const p = next(cases);
+    return p ? { kind: 'thumb', seed: p.cover, src: p.coverSrc, w: 200, h: 230, eyebrow: p.tags.slice(0, 2).join(' · '), title: p.title, text: p.kicker } : null;
+  };
+  const note = (): Card | null => {
+    const p = next(notes);
+    return p ? { kind: 'text', w: 200, h: 150, eyebrow: p.title, title: p.kicker } : null;
+  };
+  const stat = (): Card | null => {
+    const st = stats.shift();
+    return st ? { kind: 'text', w: 150, h: 150, title: String(st[0]), text: st[1], big: true } : null;
+  };
+  const cards: Card[] = [];
+  const first = photo();
+  if (first) cards.push(first);
   count -= TABLE_PHOTOS.length + 1; // + the fun-fact card
-  const pick = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)];
-  const sizes: [number, number][] = [[170, 170], [200, 200], [240, 160], [260, 180], [160, 220], [180, 240], [150, 150]];
-  for (let i = 1; i < count; i++) {
+  for (let i = cards.length; i < count; i++) {
     const roll = rand();
-    const [w, h] = pick(sizes);
-    const seed = 500 + i;
-    if (roll < 0.5) cards.push({ kind: 'photo', seed, w, h });
-    else if (roll < 0.8) {
-      const p = pick(PROJECTS);
-      cards.push({ kind: 'thumb', seed: p.cover, src: p.coverSrc, w: Math.max(w, 180), h: Math.max(h, 210), eyebrow: p.tags.slice(0, 2).join(' · '), title: p.title, text: pick(LINES) });
-    } else if (roll < 0.94) cards.push({ kind: 'text', w: Math.max(w, 180), h: Math.min(h, 160), eyebrow: pick(['Note', 'Process', 'Quote', 'Brief']), title: pick(LINES), text: pick(['— Lorem Ipsum', 'Dolor, 2024', 'Sit amet studio']) });
-    else {
-      const [n, label] = pick<[number, string]>([[new Date().getFullYear() - 2006, 'years teaching'], [PROJECTS.length, 'cases'], [SKILLS.length, 'skills']]);
-      cards.push({ kind: 'text', w: 150, h: 150, title: String(n), text: label, big: true });
-    }
+    // The rolled kind first; if it has run out, any other kind that still has something new.
+    const order = roll < 0.5 ? [photo, thumb, note, stat] : roll < 0.8 ? [thumb, photo, note, stat] : roll < 0.94 ? [note, photo, thumb, stat] : [stat, photo, thumb, note];
+    let card: Card | null = null;
+    for (const make of order) if ((card = make())) break;
+    if (!card) break;
+    cards.push(card);
   }
   // Real text cards, then the real pictures: the last to fall, so they land on top.
   cards.push({ kind: 'text', w: 210, h: 160, eyebrow: 'Fun fact', title: 'All right angles boil at 90 degrees.', text: 'Celsius only.' });

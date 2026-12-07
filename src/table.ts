@@ -10,6 +10,7 @@ const FALL_MS = 560;
 const STEP = 1000 / 60;
 const IMPACT_TILT = 0.35; // share of the starting tilt left when the card hits the table
 const BOUNCE_S = 0.7; // how long the landing wobble lasts
+const OVERHANG = 50; // how far (px) a card may hang off the screen's edge
 const PERSPECTIVE = 900; // px
 
 interface Item {
@@ -31,7 +32,6 @@ interface Item {
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const easeIn = (t: number) => t * t;
-const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 
 export class Table {
   private engine = Matter.Engine.create({ gravity: { x: 0, y: 0, scale: 0 } });
@@ -55,10 +55,54 @@ export class Table {
   ) {
     this.measure();
     const start = performance.now() + (calm ? 0 : 750);
+    // The intro's own content (the wordmark and the bio, not the full-width box around them),
+    // in stage coordinates: cards keep off it, almost always.
+    const sr = stage.getBoundingClientRect();
+    const boxes = [...stage.querySelectorAll<HTMLElement>('.intro > *')]
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 0)
+      .map((r) => ({ l: r.left - sr.left, r: r.right - sr.left, t: r.top - sr.top, b: r.bottom - sr.top }));
+    /** How much of a card at (x, y) would lie over the intro's content, 0..1. */
+    const cover = (x: number, y: number, w: number, h: number) =>
+      boxes.reduce((a, box) => {
+        const ox = Math.max(0, Math.min(x + w / 2, box.r) - Math.max(x - w / 2, box.l));
+        const oy = Math.max(0, Math.min(y + h / 2, box.b) - Math.max(y - h / 2, box.t));
+        return a + (ox * oy) / (w * h);
+      }, 0);
+    const placed: { x: number; y: number; w: number; h: number }[] = [];
     els.forEach(({ el, w, h }, i) => {
-      // Landing spots cluster on the middle of the table, over the headline.
-      const tx = clamp(this.vw / 2 + gauss(rand) * this.vw * 0.2, w * 0.3, this.vw - w * 0.3);
-      const ty = clamp(this.vh / 2 + gauss(rand) * this.vh * 0.18, h * 0.3, this.vh - h * 0.3);
+      // Cards land around the edges and sides, and may hang a little off the screen. Each one
+      // takes, out of a couple of dozen spots, the one that covers the intro least and sits
+      // nearest an edge; now and then one lands wherever it falls.
+      const ov = Math.min(Math.min(w, h) * 0.3, OVERHANG);
+      const pick = () => [
+        w / 2 - ov + rand() * (this.vw - w + 2 * ov),
+        h / 2 - ov + rand() * (this.vh - h + 2 * ov),
+      ];
+      // Cards shove each other once they land, so a spot on top of another card's collision box
+      // would end up pushed somewhere else (often onto the intro): keep clear of those too.
+      const crowd = (x: number, y: number) =>
+        placed.reduce((a, p) => {
+          const ox = Math.max(0, Math.min(x + w * 0.3, p.x + p.w * 0.3) - Math.max(x - w * 0.3, p.x - p.w * 0.3));
+          const oy = Math.max(0, Math.min(y + h * 0.3, p.y + p.h * 0.3) - Math.max(y - h * 0.3, p.y - p.h * 0.3));
+          return a + (ox * oy) / (w * h * 0.36);
+        }, 0);
+      const score = (x: number, y: number) => {
+        const edge = Math.min(Math.min(x, this.vw - x) / (this.vw / 2), Math.min(y, this.vh - y) / (this.vh / 2));
+        // The intro check uses a bigger card, to leave room for its tilt. Piling onto another card
+        // is far better than landing on the text.
+        return cover(x, y, w * 1.15, h * 1.15) * 12 + crowd(x, y) + Math.max(0, edge) * 0.6;
+      };
+      let [tx, ty] = pick();
+      if (rand() > 0.03) {
+        let best = score(tx, ty);
+        for (let k = 0; k < 48; k++) {
+          const [x, y] = pick();
+          const c = score(x, y);
+          if (c < best) { best = c; tx = x; ty = y; }
+        }
+      }
+      placed.push({ x: tx, y: ty, w, h });
       const ta = (rand() - 0.5) * 0.9;
       const item: Item = {
         el, w, h, phase: 0, t0: start + i * (65 + rand() * 45),
@@ -95,17 +139,19 @@ export class Table {
     this.vh = this.stage.clientHeight;
   }
 
-  /** Invisible walls just outside the view keep the cards on the table. */
+  /** Invisible walls just outside the view keep the cards (nearly) on the table. */
   private buildWalls() {
     Composite.remove(this.engine.world, this.walls);
     const T = 400;
     const { vw, vh } = this;
     const opts = { isStatic: true, restitution: 0.3, friction: 0.2 };
+    // A little outside the view, so a card can hang off the edge.
+    const M = 0; // the collision box is 60% of the card, so a card can still hang ~20% off the edge
     this.walls = [
-      Bodies.rectangle(vw / 2, -T / 2, vw + 2 * T, T, opts),
-      Bodies.rectangle(vw / 2, vh + T / 2, vw + 2 * T, T, opts),
-      Bodies.rectangle(-T / 2, vh / 2, T, vh + 2 * T, opts),
-      Bodies.rectangle(vw + T / 2, vh / 2, T, vh + 2 * T, opts),
+      Bodies.rectangle(vw / 2, -M - T / 2, vw + 2 * T, T, opts),
+      Bodies.rectangle(vw / 2, vh + M + T / 2, vw + 2 * T, T, opts),
+      Bodies.rectangle(-M - T / 2, vh / 2, T, vh + 2 * T, opts),
+      Bodies.rectangle(vw + M + T / 2, vh / 2, T, vh + 2 * T, opts),
     ];
     Composite.add(this.engine.world, this.walls);
     // Anything that ended up outside after a resize is put back on the table.
@@ -120,13 +166,14 @@ export class Table {
     it.phase = 2;
     it.landT = kick ? performance.now() : -1e9;
     // The collision box is smaller than the card, so cards overlap like a real pile but still shove each other.
-    const body = Bodies.rectangle(it.tx, it.ty, it.w * 0.78, it.h * 0.78, {
+    const body = Bodies.rectangle(it.tx, it.ty, it.w * 0.6, it.h * 0.6, {
       chamfer: { radius: 10 }, frictionAir: 0.05, friction: 0.25, restitution: 0.25, density: 0.0018,
     });
     Body.setAngle(body, it.ta);
     if (kick) {
-      const a = this.rand() * Math.PI * 2;
-      const v = 1.5 + this.rand() * 4;
+      // It skids on outward, away from the middle of the table (where the intro is), never onto it.
+      const a = Math.atan2(it.ty - this.vh / 2, it.tx - this.vw / 2) + (this.rand() - 0.5) * 1.2;
+      const v = 1 + this.rand() * 3;
       Body.setVelocity(body, { x: Math.cos(a) * v, y: Math.sin(a) * v });
       Body.setAngularVelocity(body, (this.rand() - 0.5) * 0.08);
       // The impact scatters whatever is already lying nearby.
@@ -137,7 +184,7 @@ export class Table {
         const dy = o.body.position.y - it.ty;
         const d = Math.hypot(dx, dy);
         if (d > R || d < 1) continue;
-        const f = 2.6 * (1 - d / R);
+        const f = 1.4 * (1 - d / R);
         Body.setVelocity(o.body, { x: o.body.velocity.x + (dx / d) * f, y: o.body.velocity.y + (dy / d) * f });
         Body.setAngularVelocity(o.body, o.body.angularVelocity + (this.rand() - 0.5) * 0.03 * f);
       }

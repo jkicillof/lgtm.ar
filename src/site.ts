@@ -213,6 +213,13 @@ function frame(now: number) {
   stage.style.setProperty('--p', p.toFixed(3));
   const max = document.documentElement.scrollHeight - innerHeight;
   bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0})`;
+  // On phones the visible area can sit lower than the layout's top while the toolbars come back;
+  // the progress bar and the menu icon follow it, together.
+  const vv = visualViewport;
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--vv-top', `${Math.max(0, vv?.offsetTop ?? 0).toFixed(1)}px`);
+  // And how much of the layout's bottom is hidden behind a toolbar, for the zoom's bar.
+  rootStyle.setProperty('--vv-bottom', `${vv ? Math.max(0, innerHeight - vv.offsetTop - vv.height).toFixed(1) : 0}px`);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

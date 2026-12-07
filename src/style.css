@@ -15,6 +15,9 @@
 
 * { box-sizing: border-box; }
 html { background: var(--paper); }
+/* Pictures sliding in from the sides must never widen the page (on phones that lets the whole
+   page pan sideways, and throws the zoom off centre). */
+html, body { overflow-x: clip; }
 body {
   margin: 0; color: var(--ink); font: 400 16px/1.5 var(--font);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -293,7 +296,10 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
 
 /* Reading progress: a near-black bar on a hairline-coloured track, pinned to the top. */
 .progress {
-  position: fixed; top: 0; left: 0; right: 0; height: 0.25rem; z-index: 9000;
+  /* Below the phone's status bar, and moved along with the visible area when the browser's
+     toolbars slide back in on the way up (see site.ts), so it never ends up hidden behind them. */
+  position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 0.25rem; z-index: 9000;
+  translate: 0 var(--vv-top, 0px);
   background: var(--hair); pointer-events: none;
 }
 .progress i {
@@ -304,7 +310,7 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
 /* ---------- section index (top left) ---------- */
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-.toc { --toc-x: max(0.125rem, calc(var(--gutter) / 2 - 1.125rem)); position: fixed; top: 0.875rem; left: var(--toc-x); z-index: 8999; } /* under the progress bar */ /* centred in the left margin */
+.toc { --toc-x: max(0.125rem, calc(var(--gutter) / 2 - 1.125rem)); position: fixed; top: calc(env(safe-area-inset-top, 0px) + 0.875rem); left: var(--toc-x); z-index: 8999; translate: 0 var(--vv-top, 0px); } /* moves with the progress bar (see .progress) */ /* under the progress bar */ /* centred in the left margin */
 .toc-btn { position: relative; z-index: 1; } /* stays above the open panel */
 /* Same hover as the zoom's buttons: a faint dark wash. As an overlay image, so it also works over the chip's own background on small screens. */
 .toc-btn:hover { background-image: linear-gradient(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.06)); }
@@ -383,8 +389,9 @@ html { scroll-behavior: smooth; }
 .zoom-img:active { cursor: grabbing; }
 .zoom-img.is-framed { object-fit: contain; }
 .zoom-bar {
-  position: fixed; right: 0; bottom: 0; left: 0; z-index: 9600;
-  display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem var(--gutter);
+  /* Above the phone's home indicator and any toolbar covering the bottom of the page (see site.ts). */
+  position: fixed; right: 0; bottom: var(--vv-bottom, 0px); left: 0; z-index: 9600;
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem var(--gutter) calc(0.5rem + env(safe-area-inset-bottom, 0px));
   /* White in difference mode: near-black on the paper, and the inverse of any picture it sits on. */
   color: #fff; mix-blend-mode: difference; opacity: 0; cursor: default;
 }
@@ -392,6 +399,14 @@ html { scroll-behavior: smooth; }
 .zoom-stepper { display: flex; align-items: center; }
 .zoom-count { padding-inline: 0.5rem; font-size: 0.8125rem; color: rgb(255 255 255 / 0.55); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .zoom-title { margin: 0; min-width: 0; overflow: hidden; font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+/* On a phone the picture fills nearly the whole screen: clear paper behind it instead of bits of
+   the page peeking out, and a solid bar, since inverting over a busy picture is hard to read. */
+@media (max-width: 47.5rem) {
+  .zoom::before { content: ''; position: absolute; inset: 0; background: var(--paper); opacity: 0; transition: opacity 0.4s var(--ease); }
+  .zoom.is-open::before { opacity: 1; }
+  .zoom-bar { mix-blend-mode: normal; color: var(--ink); background: var(--paper); box-shadow: 0 -1px 0 var(--hair); }
+  .zoom-count { color: var(--muted); }
+}
 .zoom-hint { margin-left: auto; font-size: 0.75rem; color: rgb(255 255 255 / 0.55); white-space: nowrap; }
 .zoom-btn {
   display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0;

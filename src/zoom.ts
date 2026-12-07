@@ -157,7 +157,7 @@ function start(target: HTMLElement) {
   requestAnimationFrame(() => { stage.classList.add('is-open'); bar.classList.add('is-open'); });
 
   // ---------- one picture at a time, fitted to the screen, then zoomed and panned ----------
-  const M = innerWidth < 760 ? 16 : 48;
+  const M = innerWidth < 760 ? 8 : 24; // the margin around a picture at rest
   const barH = () => bar.offsetHeight || 56;
   const fit = (s: Slide): Box => {
     const aw = innerWidth - 2 * M, ah = innerHeight - 2 * M - barH();
@@ -235,8 +235,9 @@ function start(target: HTMLElement) {
       if (img !== el) return;
       box = fit(s);
       size();
+      // Its transform already ends at rest (scale 1, no pan): leave it, so a slide or the
+      // opening flight in progress isn't cut short.
       z = 1; px = 0; py = 0;
-      apply();
     };
     if (el.complete) correct(); else el.addEventListener('load', correct, { once: true });
     if (fromPose) {
@@ -276,18 +277,20 @@ function start(target: HTMLElement) {
     if (slides.length < 2) return;
     // Past the last picture comes the first again, and before the first, the last.
     const i = (index + step + slides.length) % slides.length;
+    // Like pages side by side, each a screen wide: the old picture slides a whole screen out
+    // while the new one slides in from the other side, at the same pace, so they never overlap.
+    const W = innerWidth;
+    const slide = `transform ${T * 0.7}ms ${EASE}`;
     const old = img;
-    old.style.transition = `opacity ${T * 0.5}ms ${EASE}, transform ${T * 0.5}ms ${EASE}`;
-    old.style.opacity = '0';
-    old.style.transform += ` translateX(${-step * 4}%)`;
-    setTimeout(() => old.remove(), T * 0.5);
+    old.style.transition = slide;
+    old.style.transform = `translate(${-step * W}px, 0px) ${old.style.transform}`;
+    setTimeout(() => old.remove(), T * 0.7);
     index = i;
     place(slides[index]);
-    img.style.opacity = '0';
-    img.style.transform = `translateX(${step * 4}%)`;
+    img.style.transition = 'none';
+    img.style.transform = `translate(${step * W}px, 0px) rotate(0rad) scale(1)`;
     img.getBoundingClientRect();
-    img.style.transition = `opacity ${T * 0.5}ms ${EASE}, transform ${T * 0.5}ms ${EASE}`;
-    img.style.opacity = '1';
+    img.style.transition = slide;
     img.style.transform = 'translate(0px, 0px) rotate(0rad) scale(1)';
     render();
   };

@@ -66,7 +66,7 @@ const CASES: [title: string, tags: Skill[], subtitle?: string][] = [
   ['Pluton', ['UI', 'Icons']],
   ['Poirot', ['Logo', 'Data visualization', 'UI', 'Icons', 'Front-end development']],
   ['Preome', ['UI', 'Illustration']],
-  ['Sikoba', ['UI', 'Logo', 'Illustration']],
+  ['Sikoba', ['UI', 'Logo']],
   ['Thinkindot', ['UI']],
   ['Tugboat', ['UI', 'Logo']],
   ['Userman', ['Logo', 'Illustration']],
@@ -132,7 +132,7 @@ const DESCRIPTIONS: Record<string, string> = {
   agendame: 'The logo for Agendame (“book me” in Spanish), a scheduling app. The “me” sits on a calendar page, tilted along one line that runs from the base of the word, through the ear of the “g”, to the page’s rings.',
   equilibria: 'Equilibria is an app for groups to play the classics of game theory, like the pirates game, where the captain proposes how to split the treasure and the crew votes on it; the public goods game, where everyone chooses how much to put in a shared pot that is multiplied and split, and can then reward or punish the others; or guessing two thirds of the average. The host sets the rules and follows every round as it plays out. I designed the interface, an icon for each game and the line drawings behind them.',
   fruits: 'Character design for a mobile game: a small cast of creatures built from flat, simple shapes.',
-  poap: '<a href="https://poap.xyz/" target="_blank" rel="noopener">POAP</a>, the Proof of Attendance Protocol, turns being there into a badge: each event mints its own as a digital collectible on the blockchain, attendees claim it by tapping an NFC beacon (or with a secret word), keep it in their badge collection, and share the day’s photos in Moments. I worked on the app’s screens and drew a set of city illustrations for it.',
+  poap: '<a href="https://poap.xyz/" target="_blank" rel="noopener">POAP</a>, the Proof of Attendance Protocol, turns being there into a badge: each event mints its own as a digital collectible on the blockchain, attendees claim it by tapping an NFC beacon (or with a secret word), and keep it in their badge collection. I worked on the app’s screens and drew a set of city illustrations for it.',
   circus: 'A small circus of characters I painted to try digital painting, after years of working in watercolour and acrylic.',
   'nilda-balino': 'An illustration I painted digitally for the cover of a poetry book by Nilda Baliño.',
   cepheid:
@@ -310,7 +310,6 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
   poap: [
     { src: '/projects/poap/collection-dark.webp', ratio: '720 / 1280', size: '720x1280', span: 2, alt: 'My collection: every badge you’ve claimed, by year, under your wallet address' },
     { src: '/projects/poap/claim-nfc.webp', ratio: '720 / 1280', size: '720x1280', span: 2, alt: 'Claiming a badge by tapping the phone on the event’s NFC beacon' },
-    { src: '/projects/poap/moments.webp', ratio: '720 / 1280', size: '720x1280', span: 2, alt: 'Moments: the photos attendees shared from an event, under its badge' },
     { src: '/projects/poap/crane.svg', ratio: '300 / 156', span: 3, alt: 'Illustration: a crane truck stacking coloured blocks in front of a city' },
     { src: '/projects/poap/cathedral-bus.svg', ratio: '300 / 156', span: 3, alt: 'Illustration: an equestrian statue, a cathedral and a double-decker bus' },
     { src: '/projects/poap/billboard.svg', ratio: '300 / 156', span: 3, alt: 'Illustration: a street of shops under a big yellow billboard' },

@@ -11,8 +11,8 @@
   /* A case: its kicker and title on the left, its cover on the right, as in the portfolio. */
   .case-text { position: absolute; left: 96px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
   .case-text .index { margin: 0; font-size: 26px; }
-  .case-text h2 { margin: 0; font: 500 104px/0.95 var(--font); letter-spacing: -0.04em; }
-  .case-text .site { position: absolute; left: 0; bottom: 64px; font-size: 20px; font-weight: 500; color: var(--muted); }
+  .case-text h2 { margin: 0; font: 500 88px/0.95 var(--font); letter-spacing: -0.04em; }
+  .case-text .site { margin-top: 6px; font-size: 20px; font-weight: 500; color: var(--muted); }
   .cover { position: absolute; left: 620px; top: 72px; width: 500px; height: 486px; display: flex; align-items: center; justify-content: center; }
   .cover img { display: block; max-width: 100%; max-height: 100%; border-radius: 2px; box-shadow: var(--elevation-2); background: #fff; }
 </style>
@@ -34,12 +34,12 @@
   if (p) {
     // Long titles shrink until every word fits the column and the title takes at most three lines.
     const h2 = og.querySelector('.case-text h2');
-    for (let size = 104; size > 40; size -= 2) {
+    for (let size = 88; size > 40; size -= 2) {
       h2.style.fontSize = size + 'px';
       if (h2.scrollWidth <= h2.clientWidth + 1 && h2.offsetHeight <= size * 0.95 * 3 + 2) break;
     }
-    // Lines around the case: above the kicker, under the cover, beside the text and the picture.
-    const t = og.querySelector('.case-text .index').getBoundingClientRect(), h = og.querySelector('.case-text h2').getBoundingClientRect();
+    // Lines around the case: above the kicker, under lgtm.ar or the cover, beside the text and the picture.
+    const t = og.querySelector('.case-text .index').getBoundingClientRect(), h = og.querySelector('.case-text .site').getBoundingClientRect();
     const im = og.querySelector('.cover img').getBoundingClientRect();
     set('.top', 'top', Math.min(t.top, im.top) - 24);
     set('.bottom', 'top', Math.max(h.bottom, im.bottom) + 24);

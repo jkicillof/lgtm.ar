@@ -34,8 +34,12 @@ const file = (root: string, path: string) => {
 };
 const strip = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-/** The first sentence or two of a case's description, up to about 200 characters. */
-function summary(p: Project) {
+/** A case's preview description: its short summary, or else its first sentence or two (up to about 200
+ *  characters). LinkedIn suggests at most 100, so the build warns when a case has no summary. */
+function summary(p: Project, summaries: Record<string, string>) {
+  const own = summaries[p.id];
+  if (own) return own;
+  console.warn(`[link previews] ${p.id} has no SUMMARIES entry in src/content.ts (at most 100 characters); using its description.`);
   const text = strip(p.description);
   const sentences = text.match(/[^.!?]+[.!?]+/g) ?? [text];
   let out = '';
@@ -79,9 +83,9 @@ async function refresh(server: ViteDevServer) {
 }
 
 /** The page head for a case: the home's, with the case's own title, description and preview. */
-function caseHead(html: string, p: Project, v: string | undefined, homeV: string | undefined) {
+function caseHead(html: string, p: Project, summaries: Record<string, string>, v: string | undefined, homeV: string | undefined) {
   const title = `${p.title} · Jonathan Kicillof`;
-  const desc = esc(summary(p));
+  const desc = esc(summary(p, summaries));
   const img = v ? `${SITE}/og/${p.id}.png?v=${v}` : `${SITE}/og/${HOME}.png?v=${homeV}`;
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(p.title)} · lgtm</title>`)
@@ -122,14 +126,14 @@ export function linkPreviews(): Plugin {
     async closeBundle() {
       const dist = join(root, 'dist');
       if (!existsSync(join(dist, 'index.html'))) return;
-      const { PROJECTS } = (await import('../src/content.ts')) as { PROJECTS: Project[] };
+      const { PROJECTS, SUMMARIES } = (await import('../src/content.ts')) as { PROJECTS: Project[]; SUMMARIES: Record<string, string> };
       const manifest = readManifest(root);
       const base = readFileSync(join(dist, 'index.html'), 'utf8');
       for (const p of PROJECTS.filter((x) => !x.minor)) {
         const v = existsSync(join(root, OUT, `${p.id}.png`)) ? manifest[p.id] : undefined;
         if (!v) this.warn(`no preview for ${p.id} yet (run npm run dev to draw it); using the home's`);
         mkdirSync(join(dist, p.id), { recursive: true });
-        writeFileSync(join(dist, p.id, 'index.html'), caseHead(base, p, v, manifest[HOME]));
+        writeFileSync(join(dist, p.id, 'index.html'), caseHead(base, p, SUMMARIES, v, manifest[HOME]));
       }
     },
   };

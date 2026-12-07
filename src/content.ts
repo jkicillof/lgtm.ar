@@ -140,7 +140,7 @@ const DESCRIPTIONS: Record<string, string> = {
   cdx:
     'CDx (Connected Diagnostics), an initiative by InSTEDD and FIND, connects diagnostic devices so their results reach the people who need them: patients are notified sooner, by SMS where there’s no internet, and health systems can spot outbreaks earlier. I designed the platform’s interface, identity, icons and illustrations. The team ran pilots in tuberculosis labs in Vietnam, Peru and India, and I spent ten days in Geneva with the FIND team writing user stories and storyboards.',
   'el-ojo-de-iberoamerica-platform':
-    'El Ojo de Iberoamérica is one of the biggest advertising creativity awards in Latin America: more than 3,200 pieces from 500 agencies in 25 countries, judged by 300 industry professionals. I built its first app in 2005, a Flash app on a DVD, and several versions after it on the web; then, for a while, I only maintained its design, until I took on the whole project myself. In 2021 I redesigned and rebuilt it from scratch as three apps in a little over three months: one for agencies to register their pieces and upload their media, one for judges to watch, vote or abstain, and one for press and public to browse the winners. I also made a separate app for its young talent awards, and redrew the festival’s logo on the golden ratio.',
+    'El Ojo de Iberoamérica is one of the biggest advertising creativity awards in Latin America: more than 3,200 pieces from 500 agencies in 25 countries, judged by 300 industry professionals. With Manas.Tech, I built its first app in 2005, a Flash app on a DVD, and several versions after it on the web; then, for a while, I only maintained its design, until I took on the whole project myself. In 2021 I redesigned and rebuilt it from scratch as three apps in a little over three months: one for agencies to register their pieces and upload their media, one for judges to watch, vote or abstain, and one for press and public to browse the winners. I also made a separate app for its young talent awards, and redrew the festival’s logo on the golden ratio.',
   everywear:
     'Everywear is “technology that thinks like a fashion editor”: shoppers list what’s already in their closet, and the platform builds outfits for work, dinner or an evening out by combining their own clothes with pieces from a retailer’s catalog. I designed the interfaces of the tools behind it, like the one retailers use to tag their catalog by season, style and body type. About 120,000 women have used it, and shoppers who did converted up to five times more and spent three times as much per order.',
   pluton:
@@ -161,6 +161,28 @@ const DESCRIPTIONS: Record<string, string> = {
     'Code Games is a real-time programming game: you code the behaviour of a spaceship and battle other players, changing your strategy while the match is on. It’s built on Ruby to keep the entry barrier low for people new to programming. I designed its interface and drew its look, a nod to 80s arcades like Galaga and Space Invaders, down to a custom 404. Its tournaments had more than 100 players at once, and it’s still used to teach the basics of coding.',
   avancargo:
     'Avancargo connects trucks with cargo across Latin America: shippers post what they need moved, and carriers, from big fleets to independent truckers, bid on it directly, without middlemen. Manas.Tech built the whole platform from scratch, with a working version in under two and a half months; I designed the interfaces of both its parts, a web app for shippers and a mobile app for drivers. Today it has more than 20,000 trucks and 5,000 companies on board.',
+};
+/** Short summaries for link previews (at most 100 characters, as LinkedIn suggests), by case id. */
+export const SUMMARIES: Record<string, string> = {
+  avancargo: 'Avancargo connects trucks with cargo in Latin America. I designed its web and mobile interfaces.',
+  cdx: 'CDx connects diagnostic devices to health systems. I designed its interface, identity and icons.',
+  cepheid: 'RemoteXpert turns Cepheid’s diagnostic results into dashboards. I designed its interface and icons.',
+  citta: 'Citta follows Manas.Tech’s money and time in one place. I designed its interface and charts.',
+  'code-games': 'A real-time game where you code a spaceship to battle other players. I designed its interface.',
+  commit: 'Commit warns about project risk before a deviation happens. I designed its interface.',
+  'el-ojo-de-iberoamerica-platform': 'One of Latin America’s biggest advertising awards. I designed and built its platform.',
+  equilibria: 'An app for groups to play the classics of game theory. I designed its interface and illustrations.',
+  everywear: 'Everywear builds outfits from shoppers’ own closets. I designed the interfaces of its tools.',
+  'gates-report': 'Diagrams for a Gates Foundation report on public health information systems in India.',
+  'instedd-platform': 'Open-source tools for global health and humanitarian work. I was art director across the suite.',
+  'manas-tech-internal-tools': 'The tools Manas.Tech runs itself with, from a tech radar to a career garden. I designed them.',
+  pluton: 'Biomakers’ platform for requesting molecular tests for cancer patients. I designed its interface.',
+  poap: 'POAP turns attending an event into a collectible badge. I worked on its screens and illustrations.',
+  poirot: 'Open-source tools for collecting and analysing logs. I designed its logo and interface.',
+  sikoba: 'Sikoba lets communities grant each other credit lines. I designed its interface and logo.',
+  thinkindot: 'A content management system for newsrooms, by Dos al Cubo. I designed its interface.',
+  tugboat: 'The first iPhone app for managing Docker Cloud. I designed its interface, logo and icons.',
+  xw2: 'An app I designed and built for evaluating design students with rubrics at UBA.',
 };
 /** Real galleries and covers, by case id. Cases not listed show placeholder art. */
 const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {

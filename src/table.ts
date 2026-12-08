@@ -282,8 +282,8 @@ export class Table {
 
     const { vw, vh } = this;
     const cx = vw / 2, cy = vh / 2;
-    const away = Math.pow(this.progress, 1.6); // scroll pushes the cards off the table
-    const D = Math.hypot(vw, vh) * 0.75;
+    const away = Math.pow(this.progress, 1.2); // scroll pushes the cards off the table
+    const slowest = Math.min(...this.items.map((it) => it.out));
 
     this.items.forEach((it) => {
       let x: number, y: number, a: number, s = 1, rx = 0, ry = 0;
@@ -327,8 +327,16 @@ export class Table {
         let dx = x - cx, dy = y - cy;
         const d = Math.hypot(dx, dy);
         if (d < 1) { dx = Math.cos(it.spin * 9); dy = Math.sin(it.spin * 9); } else { dx /= d; dy /= d; }
-        x += dx * away * D * it.out;
-        y += dy * away * D * it.out;
+        // Each card flies just far enough to clear the screen, the quicker ones
+        // (bigger `out`) leaving earlier and the slowest right at the end of the intro's scroll, so
+        // the page starts moving the moment the table is clear, with no empty stretch in between.
+        const r = Math.hypot(it.w, it.h) / 2;
+        const ex = dx > 0.001 ? (vw + r - x) / dx : dx < -0.001 ? (x + r) / -dx : Infinity;
+        const ey = dy > 0.001 ? (vh + r - y) / dy : dy < -0.001 ? (y + r) / -dy : Infinity;
+        const gone = slowest / it.out; // when it's off the table: 1 for the slowest, earlier for the quicker ones
+        const far = (Math.min(ex, ey) / gone) * away;
+        x += dx * far;
+        y += dy * far;
         a += away * it.spin;
       }
       const w = it.w, h = it.h;

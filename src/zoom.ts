@@ -1,8 +1,9 @@
 // Inline picture zoom. Click a picture and everything else on screen is pushed out of the way, off
 // every edge, while the picture grows from its place to fill the page, on the same paper. There it
 // can be zoomed (wheel, pinch, double-click, + and -) and panned (drag), and browsed with the
-// project's other pictures (arrows, or ← and →). Escape, the close button or a click on the paper
-// puts it back, and everything that was pushed away returns to its place.
+// project's other pictures (arrows, ← and →, or a sideways swipe). Escape, the close button, a click
+// on the paper, a swipe down or the browser's back puts it back, and everything that was pushed away
+// returns to its place.
 import CLOSE_ICON from './icons/close.svg?raw';
 import BACK_ICON from './icons/arrow-back.svg?raw';
 import FORWARD_ICON from './icons/arrow-forward.svg?raw';
@@ -143,7 +144,10 @@ function start(target: HTMLElement) {
         <button type="button" class="zoom-btn" data-act="next" aria-label="Next picture">${FORWARD_ICON}</button>
       </div>` : ''}
       <h2 class="zoom-title"></h2>
-      <span class="zoom-hint">Scroll or pinch to zoom · drag to move</span>
+      <span class="zoom-hint">
+        <span class="zoom-hint-fine">Scroll or pinch to zoom · drag to move</span>
+        <span class="zoom-hint-touch">Pinch to zoom${slides.length > 1 ? ' · swipe to browse' : ''} · swipe down to close</span>
+      </span>
       <button type="button" class="zoom-btn zoom-close" data-act="close" aria-label="Close">${CLOSE_ICON}</button>
     </div>`;
   document.body.appendChild(stage);
@@ -273,7 +277,7 @@ function start(target: HTMLElement) {
   place(slides[index], poseOf(opened, slides[index].el));
   render();
 
-  const go = (step: number) => {
+  const go = (step: number, from = 0) => {
     if (slides.length < 2) return;
     // Past the last picture comes the first again, and before the first, the last.
     const i = (index + step + slides.length) % slides.length;
@@ -288,7 +292,8 @@ function start(target: HTMLElement) {
     index = i;
     place(slides[index]);
     img.style.transition = 'none';
-    img.style.transform = `translate(${step * W}px, 0px) rotate(0rad) scale(1)`;
+    // (After a swipe the new one starts right beside where the old one was let go.)
+    img.style.transform = `translate(${step * W + from}px, 0px) rotate(0rad) scale(1)`;
     img.getBoundingClientRect();
     img.style.transition = slide;
     img.style.transform = 'translate(0px, 0px) rotate(0rad) scale(1)';
@@ -296,9 +301,16 @@ function start(target: HTMLElement) {
   };
 
   // ---------- closing: the picture flies home and everything comes back ----------
-  const close = () => {
+  // The zoom takes a step in the browser's history, so Back (or a phone's back gesture) closes it
+  // instead of leaving the page; closing it any other way takes that step back out.
+  history.pushState({ zoom: true }, '');
+  const onPop = () => close(true);
+  addEventListener('popstate', onPop);
+  const close = (fromHistory = false) => {
     if (!open) return;
     open = false;
+    removeEventListener('popstate', onPop);
+    if (!fromHistory && history.state?.zoom) history.back();
     const s = slides[index];
     const thumb = thumbOf(s);
     const p = pushed.get(s.el);
@@ -370,14 +382,23 @@ function start(target: HTMLElement) {
     else zoomAt(Math.min(maxZ(), 2.5), e.clientX, e.clientY, 300);
   });
 
-  // Drag to pan, pinch to zoom; a click (no drag) on the paper closes.
+  // Drag to pan, pinch to zoom; a click (no drag) on the paper closes. At full view a swipe sideways
+  // browses and a swipe down closes: the picture follows the finger down, shrinking a little, and
+  // goes home if let go far enough (or flicked), or settles back if not. The first few pixels of a
+  // gesture decide which way it goes, so the two never mix.
   const pts = new Map<number, { x: number; y: number }>();
-  let moved = 0, swipe = 0, pinch0 = 0, z0 = 1, downOnImg = false;
+  let moved = 0, swipe = 0, swipeY = 0, axis: '' | 'x' | 'y' = '', t0 = 0, pinch0 = 0, z0 = 1, downOnImg = false;
+  const drop = () => {
+    const d = swipeY > 0 ? swipeY : swipeY / 4; // upward only gives a little
+    const k = 1 - Math.min(Math.max(swipeY, 0) / innerHeight, 1) * 0.3;
+    img.style.transition = 'none';
+    img.style.transform = `translate(${(box.w * (1 - k)) / 2}px, ${d + (box.h * (1 - k)) / 2}px) rotate(0rad) scale(${k})`;
+  };
   stage.addEventListener('pointerdown', (e) => {
     if ((e.target as HTMLElement).closest('.zoom-bar')) return;
     stage.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 1) { moved = 0; swipe = 0; downOnImg = e.target === img; }
+    if (pts.size === 1) { stage.classList.add('is-grabbing'); moved = 0; swipe = 0; swipeY = 0; axis = ''; t0 = e.timeStamp; downOnImg = e.target === img; }
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
       pinch0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = z;
@@ -388,23 +409,43 @@ function start(target: HTMLElement) {
     if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     moved += Math.abs(dx) + Math.abs(dy);
-    swipe += dx;
+    swipe += dx; swipeY += dy;
     p.x = e.clientX; p.y = e.clientY;
+    if (!axis && moved > 10) axis = Math.abs(swipeY) > Math.abs(swipe) ? 'y' : 'x';
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       if (pinch0) zoomAt(z0 * (d / pinch0), (a.x + b.x) / 2, (a.y + b.y) / 2);
     } else if (z > 1) {
       px += dx; py += dy; clamp(); apply();
+    } else if (axis === 'y') {
+      drop();
+    } else if (axis === 'x') {
+      // Sideways the picture follows the finger, a whole screen at most; with nothing to browse
+      // to it only gives a little.
+      const d = slides.length < 2 ? swipe / 4 : Math.max(-innerWidth, Math.min(innerWidth, swipe));
+      img.style.transition = 'none';
+      img.style.transform = `translate(${d}px, 0px) rotate(0rad) scale(1)`;
     }
   });
   const up = (e: PointerEvent) => {
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId);
     if (pts.size < 2) pinch0 = 0;
-    if (pts.size || e.type !== 'pointerup') return;
+    if (!pts.size) stage.classList.remove('is-grabbing');
+    if (pts.size) return;
+    const back = () => { px = 0; py = 0; apply(250); }; // not far enough: it settles back in place
+    if (e.type !== 'pointerup') { if (z === 1 && axis) back(); return; }
     if (moved < 6 && !downOnImg) close(); // a click on the paper
-    else if (z === 1 && Math.abs(swipe) > 60) go(swipe < 0 ? 1 : -1); // a swipe at full view browses
+    else if (z === 1 && axis === 'y') {
+      const flick = swipeY > 30 && swipeY / Math.max(1, e.timeStamp - t0) > 0.5;
+      if (swipeY > 100 || flick) close(); // a swipe down closes
+      else back();
+    } else if (z === 1 && axis === 'x') {
+      const flick = Math.abs(swipe) > 30 && Math.abs(swipe) / Math.max(1, e.timeStamp - t0) > 0.5;
+      if (slides.length > 1 && (Math.abs(swipe) > Math.min(innerWidth / 4, 120) || flick)) go(swipe < 0 ? 1 : -1, swipe); // a swipe browses
+      else back();
+    }
   };
   stage.addEventListener('pointerup', up);
   stage.addEventListener('pointercancel', up);

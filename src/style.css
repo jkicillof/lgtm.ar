@@ -33,7 +33,7 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
 :where(:focus-visible) { outline: 0.125rem solid var(--ink); outline-offset: 0.25rem; border-radius: 0.375rem; }
 
 /* ---------- intro: the table ---------- */
-.hero { height: 170vh; position: relative; } /* 70vh of scroll pushes the cards away, then the page moves on */
+.hero { height: 140vh; position: relative; } /* 40vh of scroll pushes the cards away, then the page moves on */
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 
 .hairlines i { position: absolute; display: block; border: 0 solid var(--hair); }
@@ -283,10 +283,10 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
   .entry { position: static; margin-top: 1.9em; font-size: 0.8125rem; }
   .phrase { margin-bottom: 0; }
   .intro { gap: 1.25rem; align-items: flex-start; text-align: left; } /* one left edge: headline, entry and bio */
-  .project { grid-template-columns: 1fr; gap: 0; }
+  .project { grid-template-columns: 1fr; gap: 1.5rem; } /* text, then pictures, one gap between them */
   .gallery::before { display: none; } /* one column: nothing to separate */
-  .info-inner { position: relative; padding-top: 18vh; }
-  .gallery { padding: 2rem 0 18vh; }
+  .info-inner { --pad: 1.5rem; position: relative; padding: var(--pad) 0 0; }
+  .gallery { padding: 0 0 1.5rem; }
   .card.big strong { font-size: 2.75rem; }
 }
 
@@ -391,8 +391,8 @@ html { scroll-behavior: smooth; }
   }
   .toc { left: 0; }
   .toc.is-open .toc-btn { box-shadow: none; } /* inside the open panel it's just the close icon */
-  /* The share icon keeps the same gap from the right edge as from the top. */
-  .info-inner .share-btn { left: auto; right: calc(0.875rem - var(--gutter)); }
+  /* The share icon sits level with the kicker, the same gap from the right edge as the menu icon from the left. */
+  .info-inner .share-btn { top: calc(var(--pad) + 0.875rem * 1.5 / 2 - 1.125rem); left: auto; right: calc(0.875rem - var(--gutter)); }
 }
 
 
@@ -414,7 +414,8 @@ html { scroll-behavior: smooth; }
   background: #fff; border-radius: 0.125rem; box-shadow: var(--elevation-2); cursor: grab;
   object-fit: contain; /* never stretched, even before its box is corrected */
 }
-.zoom-img:active { cursor: grabbing; }
+.zoom-img:active, .zoom.is-grabbing, .zoom.is-grabbing .zoom-img { cursor: grabbing; }
+/* while the mouse or a finger is down it's a grab, wherever it goes; zoom-out only shows at rest */
 .zoom-img.is-framed { object-fit: contain; }
 .zoom-bar {
   /* Above the phone's home indicator and any toolbar covering the bottom of the page (see site.ts). */
@@ -428,19 +429,24 @@ html { scroll-behavior: smooth; }
 .zoom-count { padding-inline: 0.5rem; font-size: 0.8125rem; color: rgb(255 255 255 / 0.55); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .zoom-title { margin: 0; min-width: 0; overflow: hidden; font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
 /* On a phone the picture fills nearly the whole screen: clear paper behind it instead of bits of
-   the page peeking out, and a solid bar, since inverting over a busy picture is hard to read. */
+   the page peeking out. The bar stays the same as on a desktop, with the hint on a row of its own. */
 @media (max-width: 47.5rem) {
   .zoom::before { content: ''; position: absolute; inset: 0; background: var(--paper); opacity: 0; transition: opacity 0.4s var(--ease); }
   .zoom.is-open::before { opacity: 1; }
-  .zoom-bar { mix-blend-mode: normal; color: var(--ink); background: var(--paper); box-shadow: 0 -1px 0 var(--hair); }
-  .zoom-count { color: var(--muted); }
+  .zoom-bar { flex-wrap: wrap; row-gap: 0.25rem; }
 }
 .zoom-hint { margin-left: auto; font-size: 0.75rem; color: rgb(255 255 255 / 0.55); white-space: nowrap; }
+.zoom-hint-touch { display: none; }
 .zoom-btn {
   display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0;
   border: 0; border-radius: 0.5rem; background: transparent; color: inherit; cursor: pointer;
 }
 .zoom-btn:not(:disabled):hover { background: rgb(255 255 255 / 0.08); } /* inverted by the bar's blending: a faint dark wash on the paper */
 .zoom-btn:disabled { opacity: 0.3; cursor: default; }
-@media (max-width: 47.5rem) { .zoom-hint { display: none; } .zoom-close { margin-left: auto; } }
+@media (max-width: 47.5rem) {
+  .zoom-hint { order: -1; flex-basis: 100%; margin-left: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; }
+  .zoom-hint-fine { display: none; }
+  .zoom-hint-touch { display: inline; }
+  .zoom-title { flex: 1; text-align: center; } /* centred in the room between the arrows and the close */
+}
 .zoom-bar :focus-visible { outline-color: #fff; } /* inverted too: dark on the paper */

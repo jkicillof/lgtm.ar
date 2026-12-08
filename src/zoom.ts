@@ -148,7 +148,7 @@ function start(target: HTMLElement) {
       </div>` : ''}
       <h2 class="zoom-title"></h2>
       <span class="zoom-hint">
-        <span class="zoom-hint-fine">Scroll or pinch to zoom · drag to move</span>
+        <span class="zoom-hint-fine">Scroll or pinch to zoom · drag to move · Esc to close</span>
         <span class="zoom-hint-touch">Pinch to zoom${slides.length > 1 ? ' · swipe to browse' : ''} · swipe down to close</span>
       </span>
       <button type="button" class="zoom-btn zoom-close" data-act="close" aria-label="Close">${CLOSE_ICON}</button>
@@ -405,9 +405,13 @@ function start(target: HTMLElement) {
   // gesture decide which way it goes, so the two never mix.
   const pts = new Map<number, { x: number; y: number }>();
   let moved = 0, swipe = 0, swipeY = 0, axis: '' | 'x' | 'y' = '', t0 = 0, pinch0 = 0, z0 = 1, downOnImg = false;
+  // With a mouse a drag up closes as well as a drag down; on a touch screen only down does
+  // (upward there only gives a little).
+  let mouse = false;
+  const toClose = () => (mouse ? Math.abs(swipeY) : swipeY);
   const drop = () => {
-    const d = swipeY > 0 ? swipeY : swipeY / 4; // upward only gives a little
-    const k = 1 - Math.min(Math.max(swipeY, 0) / innerHeight, 1) * 0.3;
+    const d = mouse || swipeY > 0 ? swipeY : swipeY / 4;
+    const k = 1 - Math.min(Math.max(toClose(), 0) / innerHeight, 1) * 0.3;
     img.style.transition = 'none';
     img.style.transform = `translate(${(box.w * (1 - k)) / 2}px, ${d + (box.h * (1 - k)) / 2}px) rotate(0rad) scale(${k})`;
   };
@@ -415,7 +419,7 @@ function start(target: HTMLElement) {
     if ((e.target as HTMLElement).closest('.zoom-bar')) return;
     stage.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 1) { stage.classList.add('is-grabbing'); moved = 0; swipe = 0; swipeY = 0; axis = ''; t0 = e.timeStamp; downOnImg = e.target === img; }
+    if (pts.size === 1) { mouse = e.pointerType === 'mouse'; stage.classList.add('is-grabbing'); moved = 0; swipe = 0; swipeY = 0; axis = ''; t0 = e.timeStamp; downOnImg = e.target === img; }
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
       pinch0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = z;
@@ -455,8 +459,8 @@ function start(target: HTMLElement) {
     if (e.type !== 'pointerup') { if (z === 1 && axis) back(); return; }
     if (moved < 6 && !downOnImg) close(); // a click on the paper
     else if (z === 1 && axis === 'y') {
-      const flick = swipeY > 30 && swipeY / Math.max(1, e.timeStamp - t0) > 0.5;
-      if (swipeY > 100 || flick) close(); // a swipe down closes
+      const flick = toClose() > 30 && toClose() / Math.max(1, e.timeStamp - t0) > 0.5;
+      if (toClose() > 100 || flick) close(); // a swipe down (or, with a mouse, up) closes
       else back();
     } else if (z === 1 && axis === 'x') {
       const flick = Math.abs(swipe) > 30 && Math.abs(swipe) / Math.max(1, e.timeStamp - t0) > 0.5;

@@ -96,9 +96,9 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
 .card.big strong { font-size: 4rem; font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
 
 .hint {
-  position: absolute; left: 50%; bottom: 1.375rem; margin: 0; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: 0.875rem; margin: 0; transform: translateX(-50%); /* its padding brings the text back where it was */
   /* Above the cards, inverting whatever it lies on: grey on the paper, and still readable over a picture. */
-  z-index: 1000; mix-blend-mode: difference; pointer-events: none;
+  z-index: 1000; mix-blend-mode: difference; text-decoration: none; padding: 0.5rem 0.75rem; /* a bigger target to tap */
   font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: #858585; /* ≈ --muted once inverted on the paper */
   opacity: calc(1 - var(--p, 0) * 8);
   display: flex; flex-direction: column; align-items: center; gap: 0.125rem;
@@ -117,7 +117,9 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
 /* ---------- projects ---------- */
 .project {
   --col-gap: clamp(1.5rem, 4vw, 4.5rem);
-  display: grid; grid-template-columns: minmax(17.5rem, 38%) 1fr; gap: var(--col-gap);
+  /* The text column grows with the screen only up to the text's own width plus room for the share
+     icon, so on wide screens the dashed line stays by the text and the pictures get the rest. */
+  display: grid; grid-template-columns: minmax(17.5rem, min(38%, 31.75rem)) 1fr; gap: var(--col-gap);
   padding: 0 var(--gutter);
   border-top: 1px solid var(--hair); /* a solid line opens each project */
 }
@@ -373,6 +375,17 @@ html { scroll-behavior: smooth; }
   display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0;
   border: 0; border-radius: 0.625rem; background: transparent; color: var(--muted); cursor: pointer;
 }
+/* The note after copying a link: the menu's frosted chip, but dark with light text, at the bottom
+   left, in line with the text (above the phone's home indicator and any toolbar covering the page), gone after a moment. */
+.snackbar {
+  position: fixed; left: var(--gutter); bottom: calc(var(--vv-bottom, 0px) + env(safe-area-inset-bottom, 0px) + 1.5rem); z-index: 9700;
+  padding: 0.625rem 1rem; border-radius: 0.5rem;
+  background: rgb(26 26 26 / 0.85); backdrop-filter: blur(0.3125rem); -webkit-backdrop-filter: blur(0.3125rem);
+  box-shadow: var(--elevation-2); color: #fbfbfb; font-size: 0.875rem; white-space: nowrap; pointer-events: none;
+  opacity: 0; visibility: hidden; translate: 0 0.5rem;
+  transition: opacity 0.2s var(--ease), translate 0.2s var(--ease), visibility 0s 0.2s;
+}
+.snackbar.is-shown { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
 /* On a case's own page the case opens the page: no line above it (which would also nudge the icon 1px down). */
 .is-solo .project { border-top: 0; }
 .share-btn:hover { background-image: linear-gradient(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.06)); }

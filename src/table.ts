@@ -47,6 +47,11 @@ export class Table {
   private drag: { it: Item; ox: number; oy: number } | null = null;
   private topZ = 0;
 
+  /** Called with a card's element when it's clicked or tapped (not dragged). */
+  onPick: ((el: HTMLElement) => void) | null = null;
+  /** Where and when a finger came down on a card, to tell a tap from a drag. */
+  private tap: { x: number; y: number; t: number } | null = null;
+
   constructor(
     private stage: HTMLElement,
     els: { el: HTMLElement; w: number; h: number }[],
@@ -55,19 +60,24 @@ export class Table {
   ) {
     this.measure();
     const start = performance.now() + (calm ? 0 : 750);
-    // The intro's own content (the wordmark and the bio, not the full-width box around them),
-    // in stage coordinates: cards keep off it, almost always.
+    // The intro's own content (the wordmark and the bio, not the full-width box around them) and
+    // the scroll hint at the bottom, with a little room around it, in stage coordinates: cards keep
+    // off them, almost always.
     const sr = stage.getBoundingClientRect();
-    const boxes = [...stage.querySelectorAll<HTMLElement>('.intro > *')]
-      .map((e) => e.getBoundingClientRect())
-      .filter((r) => r.width > 0)
-      .map((r) => ({ l: r.left - sr.left, r: r.right - sr.left, t: r.top - sr.top, b: r.bottom - sr.top }));
+    const boxes = [...stage.querySelectorAll<HTMLElement>('.intro > *, .hint')]
+      .map((e) => ({ r: e.getBoundingClientRect(), hint: e.matches('.hint') }))
+      .filter(({ r }) => r.width > 0)
+      .map(({ r, hint }) => {
+        const pad = hint ? 24 : 0;
+        // The hint is small, so covering it counts extra: even a corner over it is a bad spot.
+        return { l: r.left - sr.left - pad, r: r.right - sr.left + pad, t: r.top - sr.top - pad, b: r.bottom - sr.top + pad, k: hint ? 4 : 1 };
+      });
     /** How much of a card at (x, y) would lie over the intro's content, 0..1. */
     const cover = (x: number, y: number, w: number, h: number) =>
       boxes.reduce((a, box) => {
         const ox = Math.max(0, Math.min(x + w / 2, box.r) - Math.max(x - w / 2, box.l));
         const oy = Math.max(0, Math.min(y + h / 2, box.b) - Math.max(y - h / 2, box.t));
-        return a + (ox * oy) / (w * h);
+        return a + ((ox * oy) / (w * h)) * box.k;
       }, 0);
     const placed: { x: number; y: number; w: number; h: number }[] = [];
     els.forEach(({ el, w, h }, i) => {
@@ -126,7 +136,13 @@ export class Table {
     // a finger on the bare table scrolls the page as usual.
     stage.addEventListener('touchstart', (e) => this.touchStart(e), { passive: false });
     stage.addEventListener('touchmove', (e) => this.touchMove(e), { passive: false });
-    stage.addEventListener('touchend', () => (this.drag = null));
+    stage.addEventListener('touchend', (e) => this.touchEnd(e));
+    // A click on a card (the cards themselves let the pointer through, so it's found by position).
+    stage.addEventListener('click', (e) => {
+      if (this.progress > 0.02 || (e.target as HTMLElement).closest('a, button, .hint')) return;
+      const it = this.hitsAt(...this.xy(e), 0)[0];
+      if (it) this.onPick?.(it.el);
+    });
     stage.addEventListener('touchcancel', () => (this.drag = null));
     this.topZ = this.items.length;
   }
@@ -215,12 +231,29 @@ export class Table {
     return { x: t.clientX - r.left, y: t.clientY - r.top };
   }
 
+  private xy(e: { clientX: number; clientY: number }): [number, number] {
+    const r = this.stage.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+
+  private touchEnd(e: TouchEvent) {
+    const t = e.changedTouches[0];
+    // Barely moved and quickly let go: a tap, which picks the card instead of dragging it.
+    if (this.drag && this.tap && t && Math.hypot(t.clientX - this.tap.x, t.clientY - this.tap.y) < 10 && e.timeStamp - this.tap.t < 350) {
+      this.onPick?.(this.drag.it.el);
+    }
+    this.drag = null;
+    this.tap = null;
+  }
+
   private touchStart(e: TouchEvent) {
     if (e.touches.length !== 1 || this.progress > 0.02) return;
+    if ((e.target as HTMLElement).closest('.hint')) return; // a tap on the scroll hint is for the hint
     const { x, y } = this.local(e.touches[0]);
     const it = this.hitsAt(x, y, 0)[0];
     if (!it?.body) return;
     e.preventDefault(); // this touch moves the card, not the page
+    this.tap = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp };
     const p = it.body.position;
     this.drag = { it, ox: p.x - x, oy: p.y - y };
     // The picked-up card comes to the top of the pile.
@@ -251,6 +284,9 @@ export class Table {
     const y = e.clientY - r.top;
     const prev = this.pointer;
     this.pointer = { x, y };
+    // A hand over a card that leads somewhere.
+    const top = this.progress > 0.02 ? undefined : this.hitsAt(x, y, 0)[0];
+    this.stage.style.cursor = top?.el.dataset.target ? 'pointer' : '';
     if (!prev || this.progress > 0.02) return;
     const dx = x - prev.x;
     const dy = y - prev.y;

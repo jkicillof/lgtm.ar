@@ -120,7 +120,7 @@ const KICKERS: Record<string, string> = {
 
 /** Real descriptions, by case id (the slug of its title, e.g. 'instedd-platform'). Cases not listed show the placeholder. */
 const DESCRIPTIONS: Record<string, string> = {
-  'microtask-platform': 'On this microtask platform, people take on small tasks, get paid for each one, and earn badges as they go. I designed the badge system, ladders of badges where each one tops the last, from a first step to a legend, plus the characters and illustrations around it and the backgrounds for its maps.',
+  'microtask-platform': 'On this microtask platform, people take on small tasks, get paid for each one, and earn badges as they go. I designed the badge system, ladders of badges where each one tops the last, from a first step to a legend, with the badges themselves generated with AI, plus the characters and illustrations around it and the backgrounds for its maps.',
   'whimsical-farming-kit': 'Whimsical farming kit is a deck of cards for growing your own vegetables, one card per plant. Each card says what the plant needs (temperature, sun, soil pH), which plants grow well beside it, how far apart to sow it, and when to plant, care for and harvest it on a turning life-cycle dial. Notches along the edges line the cards up into a planting plan. It’s a paper UI: I designed the cards and drew the vegetables.',
   preome: 'Preome is a platform where a crowd prioritizes tasks together: everyone weighs in, and the list sorts itself by what matters most to the group. I drew its illustrations, a cast of round, rubbery characters in the sky, launched out of cannons, climbing ladders and typing on laptops in mid-air.',
   'manas-tech-internal-tools': 'Manas.Tech builds its own tools to run itself, and shares them in its <a href="https://manas.tech/labs/" target="_blank" rel="noopener">lab</a>. The <strong>Tech radar</strong> maps which technologies the team has adopted, is assessing or is just trying, and who knows each one. With no fixed titles, the <strong>Career garden</strong> shows who is responsible, accountable, consulted or informed for every function, as a RACI table and as a garden. Pay is worked out in the open: the <strong>Competencies rubric</strong> tracks each person’s growth across areas, tracks and milestones; the <strong>Compensation tool</strong> adds up basic salary by country, competencies, role and peer review; and in <strong>Asignum</strong> everyone hands out raises to their peers, round by round. The <strong>Project genome</strong> scores how well each project fits what the team likes doing, and the <strong>Proposal builder</strong> assembles client proposals from ready-made blocks, with roadmap, scope diagrams, case studies and budget. I designed and built these tools full stack, from the interfaces and their charts to the back end. Citta, Commit and Tugboat have their own pages here.',
@@ -140,7 +140,7 @@ const DESCRIPTIONS: Record<string, string> = {
   cdx:
     'CDx (Connected Diagnostics), an initiative by InSTEDD and FIND, connects diagnostic devices so their results reach the people who need them: patients are notified sooner, by SMS where there’s no internet, and health systems can spot outbreaks earlier. I designed the platform’s interface, identity, icons and illustrations. The team ran pilots in tuberculosis labs in Vietnam, Peru and India, and I spent ten days in Geneva with the FIND team writing user stories and storyboards.',
   'el-ojo-de-iberoamerica-platform':
-    'El Ojo de Iberoamérica is one of the biggest advertising creativity awards in Latin America: more than 3,200 pieces from 500 agencies in 25 countries, judged by 300 industry professionals. With Manas.Tech, I built its first app in 2005, a Flash app on a DVD, and several versions after it on the web; then, for a while, I only maintained its design, until I took on the whole project myself. In 2021 I redesigned and rebuilt it from scratch as three apps in a little over three months: one for agencies to register their pieces and upload their media, one for judges to watch, vote or abstain, and one for press and public to browse the winners. I also made a separate app for its young talent awards, and redrew the festival’s logo on the golden ratio.',
+    'El Ojo de Iberoamérica is one of the biggest advertising creativity awards in Latin America: more than 3,200 pieces from 500 agencies in 25 countries, judged by 300 industry professionals. With Manas.Tech, I built its first app in 2005, a Flash app on a DVD, and several versions after it on the web; then, for a while, I only maintained its design, until, in 2021, I took on the whole project myself. Since then I’ve run it alone: I manage the project, handle the relationship with the client, and do all the UX, design and development, since 2026 with AI speeding up the coding. That first year I redesigned and rebuilt it from scratch as three apps in a little over three months: one for agencies to register their pieces and upload their media, one for judges to watch, vote or abstain, and one for press and public to browse the winners. I also made a separate app for its young talent awards, and redrew the festival’s logo on the golden ratio.',
   everywear:
     'Everywear is “technology that thinks like a fashion editor”: shoppers list what’s already in their closet, and the platform builds outfits for work, dinner or an evening out by combining their own clothes with pieces from a retailer’s catalog. I designed the interfaces of the tools behind it, like the one retailers use to tag their catalog by season, style and body type. About 120,000 women have used it, and shoppers who did converted up to five times more and spent three times as much per order.',
   pluton:
@@ -154,7 +154,7 @@ const DESCRIPTIONS: Record<string, string> = {
   kuvista:
     'KuVista is a digital photogrammetric plotter Manas.Tech built for Aeromapa, an Argentine aerial mapping company: desktop software to turn stereo aerial photographs into 3D data, terrain models, contours and orthophotos. It handles huge images as fluidly as an analytical plotter, with nothing more than a mouse (the wheel moves in Z), a keyboard and a single monitor. I designed its icon system, a dense set of tools that had to stay legible at a glance.',
   xw2:
-    'An internal app I designed and built for the Wolkowicz chair, where I teach Graphic Design 2 at the University of Buenos Aires, to normalize how we evaluate students using analytic, generic and longitudinal rubrics. I also played around a little with generative AI to give its 404 page a random picture on every visit. It’s also the subject of my thesis for a specialization in university teaching (<a href="https://drive.google.com/file/d/1vfd5hPMIl5k3_hYaV8SrIQR_gjDMaYvA/view" target="_blank" rel="noopener">in Spanish</a>).',
+    'An internal app I designed and built for the Wolkowicz chair, where I teach Graphic Design 2 at the University of Buenos Aires, to normalize how we evaluate students using analytic, generic and longitudinal rubrics. Since 2026 AI has sped up its development, and I played around a little with generative AI to give its 404 page a random picture on every visit. It’s also the subject of my thesis for a specialization in university teaching (<a href="https://drive.google.com/file/d/1vfd5hPMIl5k3_hYaV8SrIQR_gjDMaYvA/view" target="_blank" rel="noopener">in Spanish</a>).',
   commit:
     'Projects rarely fail to ship; they ship late, over budget and with less than promised, and nobody ends up happy. Commit is an internal tool at Manas that, instead of just tracking where the time went, watches the risk around every commitment and warns you before a deviation happens, not after. Scope mode organizes a project’s activities hierarchically, and in estimation mode each team member gives their own estimate and how confident they are in it, without being biased by the rest. I designed its interface.',
   'code-games':
@@ -170,7 +170,7 @@ export const SUMMARIES: Record<string, string> = {
   citta: 'Citta follows Manas.Tech’s money and time in one place. I designed its interface and charts.',
   'code-games': 'A real-time game where you code a spaceship to battle other players. I designed its interface.',
   commit: 'Commit warns about project risk before a deviation happens. I designed its interface.',
-  'el-ojo-de-iberoamerica-platform': 'One of Latin America’s biggest advertising awards. I designed and built its platform.',
+  'el-ojo-de-iberoamerica-platform': 'One of Latin America’s biggest advertising awards. I run its platform alone, from client to code.',
   equilibria: 'An app for groups to play the classics of game theory. I designed its interface and illustrations.',
   everywear: 'Everywear builds outfits from shoppers’ own closets. I designed the interfaces of its tools.',
   'gates-report': 'Diagrams for a Gates Foundation report on public health information systems in India.',
@@ -472,10 +472,11 @@ export const PROJECTS: Project[] = CASES.map(([title, tags, subtitle], i) => {
   };
 });
 
+/** `target` is the case a card comes from: a click on it scrolls to the start of that case. */
 export type Card =
-  | { kind: 'photo'; seed: number; w: number; h: number; src?: string }
-  | { kind: 'thumb'; seed: number; src?: string; w: number; h: number; eyebrow: string; title: string; text: string }
-  | { kind: 'text'; w: number; h: number; eyebrow?: string; title: string; text?: string; big?: boolean };
+  | { kind: 'photo'; seed: number; w: number; h: number; src?: string; target?: string }
+  | { kind: 'thumb'; seed: number; src?: string; w: number; h: number; eyebrow: string; title: string; text: string; target?: string }
+  | { kind: 'text'; w: number; h: number; eyebrow?: string; title: string; text?: string; big?: boolean; target?: string };
 
 /** Pictures and cards that never land on the start table (they stay in their galleries). */
 const OFF_TABLE = new Set([
@@ -554,15 +555,15 @@ export function makeCards(count: number, rand: () => number): Card[] {
     if (!x) return null;
     // About 200px on the long side, at the picture's own proportions.
     const w = Math.round(x.r >= 1 ? 220 + rand() * 40 : 170 * Math.max(x.r, 0.6) / 0.75);
-    return { kind: 'photo', seed: 0, src: x.src, w, h: Math.round(w / x.r) };
+    return { kind: 'photo', seed: 0, src: x.src, w, h: Math.round(w / x.r), target: x.id };
   };
   const thumb = (): Card | null => {
     const p = next(cases);
-    return p ? { kind: 'thumb', seed: p.cover, src: p.coverSrc, w: 200, h: 230, eyebrow: p.tags.slice(0, 2).join(' · '), title: p.title, text: p.kicker } : null;
+    return p ? { kind: 'thumb', seed: p.cover, src: p.coverSrc, w: 200, h: 230, eyebrow: p.tags.slice(0, 2).join(' · '), title: p.title, text: p.kicker, target: p.id } : null;
   };
   const note = (): Card | null => {
     const p = next(notes);
-    return p ? { kind: 'text', w: 200, h: 150, eyebrow: p.title, title: p.kicker } : null;
+    return p ? { kind: 'text', w: 200, h: 150, eyebrow: p.title, title: p.kicker, target: p.id } : null;
   };
   const stat = (): Card | null => {
     const st = stats.shift();

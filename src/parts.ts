@@ -98,6 +98,22 @@ export function initClock(app: HTMLElement) {
 const shareHtml = (p: Project) =>
   `<button class="share-btn" type="button" data-share="${p.minor ? '#' : ''}${p.id}" aria-label="Copy link to ${p.title}"><span class="i-share">${SHARE_ICON}</span><span class="i-check">${CHECK_ICON}</span></button>`;
 
+/** A short note at the bottom of the screen that hides itself after a moment (and is read out by screen readers). */
+let snack: HTMLElement | null = null;
+let snackTimer = 0;
+export function toast(text: string, ms = 2000) {
+  if (!snack) {
+    snack = Object.assign(document.createElement('div'), { className: 'snackbar' });
+    snack.setAttribute('role', 'status');
+    document.body.append(snack);
+    snack.getBoundingClientRect(); // so the first one slides in too
+  }
+  snack.textContent = text;
+  snack.classList.add('is-shown');
+  clearTimeout(snackTimer);
+  snackTimer = window.setTimeout(() => snack!.classList.remove('is-shown'), ms);
+}
+
 /** Wires every share button in `app`: a main case's link is its own page; a small project's, its place in the portfolio. */
 export function initShare(app: HTMLElement) {
   const timers = new WeakMap<HTMLElement, number>();
@@ -117,6 +133,7 @@ export function initShare(app: HTMLElement) {
       field.remove();
     }
     const label = btn.getAttribute('aria-label')!;
+    toast('Link copied');
     btn.classList.add('is-done');
     btn.setAttribute('aria-label', 'Link copied');
     clearTimeout(timers.get(btn));

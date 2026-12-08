@@ -94,12 +94,12 @@ app.innerHTML = `
   <section class="hero" id="intro" aria-label="Intro">
     <div class="stage">
       ${introHtml(`
-          <p>I’m Jonathan Kicillof, a designer and front-end developer based in Buenos Aires. I work mostly on interaction design, front-end, data visualization, icons and illustration. I enjoy finding elegant solutions to complex problems, usually in flip-flops.</p>
+          <p>I’m Jonathan Kicillof, a designer and front-end developer based in Buenos Aires. I work mostly on interaction design, front-end, data visualization, icons and illustration. I use AI along the way, to prototype, code and generate images. I enjoy finding elegant solutions to complex problems, usually in flip-flops.</p>
           <p>Most of the work below I did at <a href="https://manas.tech" target="_blank" rel="noopener">Manas.Tech</a>, as art director.</p>
           <p>I’ve also been teaching design at university since 2006, which keeps me explaining my decisions out loud and learning from people who see things differently.</p>
         `)}
       <div class="cards" aria-hidden="true"></div>
-      <p class="hint" aria-hidden="true"><span>Scroll</span>${DOWN_ICON}</p>
+      <a class="hint" href="#work" aria-label="Scroll to the work"><span>Scroll</span>${DOWN_ICON}</a>
     </div>
   </section>
 
@@ -125,6 +125,11 @@ const hero = app.querySelector<HTMLElement>('.hero')!;
 const bar = app.querySelector<HTMLElement>('.progress i')!;
 const stage = app.querySelector<HTMLElement>('.stage')!;
 const layer = app.querySelector<HTMLElement>('.cards')!;
+// The scroll hint takes you down to the first piece of work, sweeping the cards away on the way.
+app.querySelector<HTMLElement>('.hint')!.addEventListener('click', (e) => {
+  e.preventDefault();
+  (hero.nextElementSibling as HTMLElement | null)?.scrollIntoView({ behavior: 'smooth' });
+});
 const rand = rng(Date.now() % 100000);
 const small = innerWidth < 760;
 const unit = Math.min(1.15, Math.max(0.6, innerWidth / 1440));
@@ -133,12 +138,18 @@ const els = cards.map((c) => {
   const el = document.createElement('div');
   el.className = `card ${c.kind}${c.kind === 'text' && c.big ? ' big' : ''}`;
   el.innerHTML = cardHtml(c);
+  if (c.target) el.dataset.target = c.target;
   layer.appendChild(el);
   return { el, w: Math.round(c.w * unit), h: Math.round(c.h * unit) };
 });
 // Lay the intro out first, so the cards know where its text really sits when they pick where to land.
 initIntro(stage);
 const table = new Table(stage, els, rand, calm);
+// A card leads to the start of the case it comes from.
+table.onPick = (el) => {
+  const sec = el.dataset.target ? document.getElementById(el.dataset.target) : null;
+  sec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 
 // Scroll progress through the intro: 0 at the top, 1 when the cards are all off the table.
 function heroProgress() {

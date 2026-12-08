@@ -433,7 +433,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 47.5rem) {
   .zoom::before { content: ''; position: absolute; inset: 0; background: var(--paper); opacity: 0; transition: opacity 0.4s var(--ease); }
   .zoom.is-open::before { opacity: 1; }
-  .zoom-bar { flex-wrap: wrap; row-gap: 0.25rem; }
+  .zoom-bar { flex-wrap: wrap; row-gap: 0.25rem; padding-inline: 0.5rem; } /* the buttons carry their own room around the icons */
 }
 .zoom-hint { margin-left: auto; font-size: 0.75rem; color: rgb(255 255 255 / 0.55); white-space: nowrap; }
 .zoom-hint-touch { display: none; }

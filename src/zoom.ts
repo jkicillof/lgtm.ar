@@ -96,6 +96,9 @@ const visible = (r: DOMRect) => r.bottom > 0 && r.top < innerHeight && r.right >
 
 let open = false;
 
+/** Pictures already fetched for the zoom, so neighbours aren't asked for twice. */
+const warm = new Set<string>();
+
 function start(target: HTMLElement) {
   open = true;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -271,6 +274,20 @@ function start(target: HTMLElement) {
   const render = () => {
     title.textContent = slides[index].title;
     if (count) count.textContent = `${index + 1} / ${slides.length}`;
+    preload();
+  };
+  // The pictures on either side get fetched and decoded ahead, so browsing to one shows it at once
+  // (the page's own thumbnails further down may not have loaded yet).
+  const preload = () => {
+    if (slides.length < 2) return;
+    for (const step of [1, -1]) {
+      const src = slides[(index + step + slides.length) % slides.length].src;
+      if (warm.has(src)) continue;
+      warm.add(src);
+      const im = new Image();
+      im.src = src;
+      im.decode().catch(() => warm.delete(src)); // a failed one can be tried again next time
+    }
   };
   const opened = thumbOf(slides[index]);
   const openedCard = hiddenOf(slides[index]);

@@ -393,6 +393,7 @@ html { scroll-behavior: smooth; }
   .toc.is-open .toc-btn { box-shadow: none; } /* inside the open panel it's just the close icon */
   /* The share icon sits level with the kicker, the same gap from the right edge as the menu icon from the left. */
   .info-inner .share-btn { top: calc(var(--pad) + 0.875rem * 1.5 / 2 - 1.125rem); left: auto; right: calc(0.875rem - var(--gutter)); }
+  .info-inner .index { padding-right: max(0rem, calc(2.25rem + 0.875rem - var(--gutter) + 0.5rem)); } /* a long kicker wraps before the icon */
 }
 
 

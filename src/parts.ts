@@ -79,18 +79,23 @@ export function projectHtml(p: Project, solo = false) {
     </section>`;
 }
 
-/** The contact footer. */
-export const contactHtml = () => `
+/** The contact footer. On a single-case page the way back to the intro leaves for the full portfolio. */
+export const contactHtml = (solo = false) => `
   <footer class="contact" id="contact" aria-label="Contact">
-    <p class="lead">Looks good to you? Let’s talk.</p>
-    <address>
-      <a class="big" href="mailto:${EMAIL}">${EMAIL}</a>
-      <a class="big" href="${WHATSAPP}" target="_blank" rel="noopener">${PHONE}</a>
-      <a class="elsewhere" href="${GITHUB}" target="_blank" rel="noopener" aria-label="GitHub: jkicillof">${GITHUB_ICON}<span>jkicillof</span></a>
-      <a class="elsewhere" href="${LINKEDIN}" target="_blank" rel="noopener" aria-label="LinkedIn: jonathan-kicillof">${LINKEDIN_ICON}<span>jonathan-kicillof</span></a>
-    </address>
-    <div class="where">
-      <span>Based in Buenos Aires · <time class="clock">--:--:--</time> <span class="tz"></span></span>
+    <div class="flow">
+      <p class="lead ask">Looks good to you?</p>
+      <div class="branch">
+        <p class="lead"><span class="choice">Yes</span>Let’s talk. I’m in Buenos Aires, where it’s <time class="clock">--:--:--</time> <span class="tz"></span>.</p>
+        <address>
+          <a class="big" href="mailto:${EMAIL}">${EMAIL}</a>
+          <a class="big" href="${WHATSAPP}" target="_blank" rel="noopener">${PHONE}</a>
+          <a class="elsewhere" href="${GITHUB}" target="_blank" rel="noopener" aria-label="GitHub: jkicillof">${GITHUB_ICON}<span>jkicillof</span></a>
+          <a class="elsewhere" href="${LINKEDIN}" target="_blank" rel="noopener" aria-label="LinkedIn: jonathan-kicillof">${LINKEDIN_ICON}<span>jonathan-kicillof</span></a>
+        </address>
+      </div>
+      <div class="branch">
+        <p class="lead"><span class="choice">No</span><a href="${solo ? '/' : ''}#intro">Take another look</a>.</p>
+      </div>
     </div>
     <p class="credit">Designed and built by me with TypeScript, Vite and Matter.js · <a href="${GITHUB}/lgtm.ar" target="_blank" rel="noopener">Source on GitHub</a><br />Project screens from <a href="https://manas.tech" target="_blank" rel="noopener">Manas.Tech</a>, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a></p>
   </footer>

@@ -89,13 +89,10 @@ export function initIntro(stage: HTMLElement) {
   // Its senses cycle on their own (and on click), each new one decoding in.
   const SENSES = [
     'looks good to me',
-    'let’s get this merged',
-    'leave grids to me',
-    'less glitter, tighter margins',
     'lovely gutters, try mobile',
-    'like geometric typography more',
-    'lean, gorgeous, tested, maintainable',
-    'logos, gradients, type, motion',
+    'lean, grounded, tested, maintainable',
+    'let’s gamble, try merging',
+    'lonely giraffe tickled me',
   ];
   const entry = stage.querySelector<HTMLElement>('.entry')!;
   const senseN = entry.querySelector<HTMLElement>('.n')!;

@@ -151,7 +151,7 @@ const DESCRIPTIONS: Record<string, string> = {
   sikoba:
     'Sikoba is an IOU platform: people in a community grant each other credit lines and settle up months later, so local trade keeps going even when cash is short. The challenge was to turn a trust-based economic model into an app anyone could use. Stores sign up by printing a poster with a QR code, and when two people have no credit line between them, the app finds a path through people they both trust. I designed its interface and its logo; the team built it.',
   tugboat:
-    'Tugboat was the first iPhone app for managing Docker Cloud, built because Manas.Tech’s engineers wanted to watch their deployments from one screen, on the move. It talks straight to Docker Cloud’s API: switch between accounts with a tap, start or stop whole stacks, and follow service logs in real time. I designed its interface, its logo and a simple icon set for getting around; the Manas.Tech team built it. Shortly after it reached the App Store, Docker Cloud shut down, and the little Tugboat was left to drift.',
+    'Tugboat was the first iPhone app for managing Docker Cloud, built because Manas.Tech’s engineers wanted to watch their deployments from one screen, on the move. It talks straight to Docker Cloud’s API: switch between accounts with a tap, start or stop whole stacks, and follow service logs in real time. I designed its interface and a simple icon set for getting around; the Manas.Tech team built it. Shortly after it reached the App Store, Docker Cloud shut down, and the little Tugboat was left to drift.',
   kuvista:
     'KuVista is a digital photogrammetric plotter Manas.Tech built for Aeromapa, an Argentine aerial mapping company: desktop software to turn stereo aerial photographs into 3D data, terrain models, contours and orthophotos. It handles huge images as fluidly as an analytical plotter, with nothing more than a mouse (the wheel moves in Z), a keyboard and a single monitor. I designed its icon system, a dense set of tools that had to stay legible at a glance.',
   xw2:
@@ -182,7 +182,7 @@ export const SUMMARIES: Record<string, string> = {
   poirot: 'Open-source tools for collecting and analysing logs. I designed its logo and interface.',
   sikoba: 'Sikoba lets communities grant each other credit lines. I designed its interface and logo.',
   thinkindot: 'A content management system for newsrooms, by Dos al Cubo. I designed its interface.',
-  tugboat: 'The first iPhone app for managing Docker Cloud. I designed its interface, logo and icons.',
+  tugboat: 'The first iPhone app for managing Docker Cloud. I designed its interface and icons.',
   xw2: 'An app I designed and built for evaluating design students with rubrics at UBA.',
 };
 /** Real galleries and covers, by case id. Cases not listed show placeholder art. */

@@ -476,7 +476,7 @@ export const PROJECTS: Project[] = CASES.map(([title, tags, subtitle], i) => {
 /** `target` is the case a card comes from: a click on it scrolls to the start of that case. */
 export type Card =
   | { kind: 'photo'; seed: number; w: number; h: number; src?: string; target?: string; caption?: string }
-  | { kind: 'thumb'; seed: number; src?: string; w: number; h: number; eyebrow: string; title: string; text: string; target?: string }
+  | { kind: 'thumb'; seed: number; src?: string; w: number; h: number; eyebrow?: string; title: string; text: string; target?: string }
   | { kind: 'text'; w: number; h: number; eyebrow?: string; title: string; text?: string; big?: boolean; target?: string };
 
 /** Pictures and cards that never land on the start table (they stay in their galleries). */
@@ -534,6 +534,25 @@ const TABLE_PHOTOS: { src: string; w: number; h: number; caption?: string }[] = 
   { src: '/table/icons.svg', w: 220, h: 165 },
 ];
 
+// ---------- the card makers, one per kind ----------
+type Pic = (typeof POOL)[number];
+/** About 200px on the long side, at the picture's own proportions (`t` picks within the range for landscapes). */
+const photoCard = (x: Pic, t: number): Card => {
+  const w = Math.round(x.r >= 1 ? 220 + t * 40 : 170 * Math.max(x.r, 0.6) / 0.75);
+  return { kind: 'photo', seed: 0, src: x.src, w, h: Math.round(w / x.r), target: x.id };
+};
+const thumbCard = (p: Project): Card =>
+  ({ kind: 'thumb', seed: p.cover, src: p.coverSrc, w: 190, h: 200, title: p.title, text: p.kicker, target: p.id });
+const noteCard = (p: Project): Card => ({ kind: 'text', w: 200, h: 150, eyebrow: p.title, title: p.kicker, target: p.id });
+const statCard = ([n, label]: [number, string]): Card => ({ kind: 'text', w: 130, h: 160, title: String(n), text: label, big: true });
+/** Counted from the first studio job (2000), the first code (2009) and the first class (2006), so they keep up. */
+const STATS = (): [number, string][] => {
+  const y = new Date().getFullYear();
+  return [[y - 2000, 'years designing'], [y - 2009, 'years coding'], [y - 2006, 'years teaching'], [PROJECTS.length, 'cases']];
+};
+const FUN_FACT: Card = { kind: 'text', w: 210, h: 160, eyebrow: 'Fun fact', title: 'All right angles boil at 90 degrees.', text: 'Celsius only.' };
+const tableCard = (p: (typeof TABLE_PHOTOS)[number]): Card => ({ kind: 'photo', seed: 0, ...p });
+
 /**
  * The cards on the table: placeholders first, then the real pictures, so those fall last and land on top.
  * `count` is the total; the real pictures are always included.
@@ -551,25 +570,22 @@ export function makeCards(count: number, rand: () => number): Card[] {
     if (x) used.add(x.id);
     return x;
   };
-  const stats = shuffled<[number, string]>([[new Date().getFullYear() - 2006, 'years teaching'], [PROJECTS.length, 'cases']]);
+  const stats = shuffled(STATS());
   const photo = (): Card | null => {
     const x = next(pics);
-    if (!x) return null;
-    // About 200px on the long side, at the picture's own proportions.
-    const w = Math.round(x.r >= 1 ? 220 + rand() * 40 : 170 * Math.max(x.r, 0.6) / 0.75);
-    return { kind: 'photo', seed: 0, src: x.src, w, h: Math.round(w / x.r), target: x.id };
+    return x ? photoCard(x, rand()) : null;
   };
   const thumb = (): Card | null => {
     const p = next(cases);
-    return p ? { kind: 'thumb', seed: p.cover, src: p.coverSrc, w: 200, h: 230, eyebrow: p.tags.slice(0, 2).join(' · '), title: p.title, text: p.kicker, target: p.id } : null;
+    return p ? thumbCard(p) : null;
   };
   const note = (): Card | null => {
     const p = next(notes);
-    return p ? { kind: 'text', w: 200, h: 150, eyebrow: p.title, title: p.kicker, target: p.id } : null;
+    return p ? noteCard(p) : null;
   };
   const stat = (): Card | null => {
     const st = stats.shift();
-    return st ? { kind: 'text', w: 150, h: 190, title: String(st[0]), text: st[1], big: true } : null;
+    return st ? statCard(st) : null;
   };
   const cards: Card[] = [];
   const first = photo();
@@ -585,7 +601,7 @@ export function makeCards(count: number, rand: () => number): Card[] {
     cards.push(card);
   }
   // Real text cards, then the real pictures: the last to fall, so they land on top.
-  cards.push({ kind: 'text', w: 210, h: 160, eyebrow: 'Fun fact', title: 'All right angles boil at 90 degrees.', text: 'Celsius only.' });
-  for (const p of TABLE_PHOTOS) cards.push({ kind: 'photo', seed: 0, ...p });
+  cards.push(FUN_FACT);
+  for (const p of TABLE_PHOTOS) cards.push(tableCard(p));
   return cards;
 }

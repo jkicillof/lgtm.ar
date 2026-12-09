@@ -1,7 +1,7 @@
 // Pieces shared by the full portfolio and the single-case pages: a case's markup, the contact
 // footer and its clock, and the gallery pictures' behaviour.
 import { art } from './art';
-import type { Project, Shot } from './content';
+import type { Card, Project, Shot } from './content';
 import SHARE_ICON from './icons/share.svg?raw';
 import CHECK_ICON from './icons/check.svg?raw';
 
@@ -145,4 +145,16 @@ export function initShare(app: HTMLElement) {
     clearTimeout(timers.get(btn));
     timers.set(btn, window.setTimeout(() => { btn.classList.remove('is-done'); btn.setAttribute('aria-label', label); }, 2000));
   });
+}
+
+/** A card on the start table, inside its box (the box itself is made by the caller). */
+export function cardHtml(c: Card) {
+  if (c.kind === 'photo') return `<img src="${c.src ?? art(c.seed, c.w * 2, c.h * 2)}" alt="" draggable="false" />${c.caption ? `<small class="caption">${c.caption}</small>` : ''}`;
+  // Only the parts a card actually has: no empty eyebrow, title or footer line.
+  const eyebrow = c.eyebrow ? `<span class="eyebrow">${c.eyebrow}</span>` : '';
+  const title = c.title ? `<strong>${c.title}</strong>` : '';
+  const text = c.text ? `<small>${c.text}</small>` : '';
+  if (c.kind === 'thumb') return `<img class="thumb" src="${c.src ?? art(c.seed, 400, 300)}" alt="" /><div class="txt">${eyebrow}${title}${text}</div>`;
+  if (c.big) return `<div class="txt big">${title}${text}</div>`;
+  return `<div class="txt">${eyebrow}${title}${text}</div>`;
 }

@@ -1,10 +1,10 @@
 // The full site: the card table intro, the projects, the section index and the contact footer.
 import { art, rng } from './art';
-import { LOOSE_MAX, makeCards, PROJECTS, type Card, type Project, type Shot } from './content';
+import { LOOSE_MAX, makeCards, PROJECTS, type Project, type Shot } from './content';
 import { introHtml, initIntro } from './intro';
 import { Table } from './table';
 import { initZoom } from './zoom';
-import { contactHtml, initClock, initShare, projectHtml, ratio, stackHtml, zoomAttrs, zoomButton } from './parts';
+import { cardHtml, contactHtml, initClock, initShare, projectHtml, ratio, stackHtml, zoomAttrs, zoomButton } from './parts';
 import MENU_ICON from './icons/menu-open.svg?raw';
 import CLOSE_ICON from './icons/close.svg?raw';
 import DOWN_ICON from './icons/arrow-down.svg?raw';
@@ -113,18 +113,6 @@ app.innerHTML = `
 `;
 
 
-// ---------- the table of cards ----------
-function cardHtml(c: Card) {
-  if (c.kind === 'photo') return `<img src="${c.src ?? art(c.seed, c.w * 2, c.h * 2)}" alt="" draggable="false" />${c.caption ? `<small class="caption">${c.caption}</small>` : ''}`;
-  // Only the parts a card actually has: no empty eyebrow, title or footer line.
-  const eyebrow = c.eyebrow ? `<span class="eyebrow">${c.eyebrow}</span>` : '';
-  const title = c.title ? `<strong>${c.title}</strong>` : '';
-  const text = c.text ? `<small>${c.text}</small>` : '';
-  if (c.kind === 'thumb') return `<img class="thumb" src="${c.src ?? art(c.seed, 400, 300)}" alt="" /><div class="txt">${eyebrow}${title}${text}</div>`;
-  if (c.big) return `<div class="txt big">${title}${text}</div>`;
-  return `<div class="txt">${eyebrow}${title}${text}</div>`;
-}
-
 const hero = app.querySelector<HTMLElement>('.hero')!;
 const bar = app.querySelector<HTMLElement>('.progress i')!;
 const stage = app.querySelector<HTMLElement>('.stage')!;
@@ -144,7 +132,9 @@ const els = cards.map((c) => {
   el.innerHTML = cardHtml(c);
   if (c.target) el.dataset.target = c.target;
   layer.appendChild(el);
-  return { el, w: Math.round(c.w * unit), h: Math.round(c.h * unit) };
+  // Cards with text don't shrink as far as the pictures on a phone: the text needs the room.
+  const k = c.kind === 'photo' ? unit : Math.max(unit, 0.75);
+  return { el, w: Math.round(c.w * k), h: Math.round(c.h * k) };
 });
 // Lay the intro out first, so the cards know where its text really sits when they pick where to land.
 initIntro(stage);

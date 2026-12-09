@@ -567,7 +567,7 @@ export function makeCards(count: number, rand: () => number): Card[] {
   };
   const stat = (): Card | null => {
     const st = stats.shift();
-    return st ? { kind: 'text', w: 150, h: 150, title: String(st[0]), text: st[1], big: true } : null;
+    return st ? { kind: 'text', w: 150, h: 190, title: String(st[0]), text: st[1], big: true } : null;
   };
   const cards: Card[] = [];
   const first = photo();

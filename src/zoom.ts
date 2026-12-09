@@ -2,7 +2,7 @@
 // every edge, while the picture grows from its place to fill the page, on the same paper. There it
 // can be zoomed (wheel, pinch, double-click, + and -) and panned (drag), and browsed with the
 // project's other pictures (arrows, ← and →, or a sideways swipe). Escape, the close button, a click
-// on the paper, a swipe down or the browser's back puts it back, and everything that was pushed away
+// on the paper, a swipe up or down or the browser's back puts it back, and everything that was pushed away
 // returns to its place.
 import CLOSE_ICON from './icons/close.svg?raw';
 import BACK_ICON from './icons/arrow-back.svg?raw';
@@ -149,7 +149,7 @@ function start(target: HTMLElement) {
       <h2 class="zoom-title"></h2>
       <span class="zoom-hint">
         <span class="zoom-hint-fine">Scroll or pinch to zoom · drag to move · Esc to close</span>
-        <span class="zoom-hint-touch">Pinch to zoom${slides.length > 1 ? ' · swipe to browse' : ''} · swipe down to close</span>
+        <span class="zoom-hint-touch">Pinch to zoom${slides.length > 1 ? ' · swipe to browse' : ''} · swipe up or down to close</span>
       </span>
       <button type="button" class="zoom-btn zoom-close" data-act="close" aria-label="Close">${CLOSE_ICON}</button>
     </div>`;
@@ -400,18 +400,16 @@ function start(target: HTMLElement) {
   });
 
   // Drag to pan, pinch to zoom; a click (no drag) on the paper closes. At full view a swipe sideways
-  // browses and a swipe down closes: the picture follows the finger down, shrinking a little, and
+  // browses and a swipe up or down closes: the picture follows the finger, shrinking a little, and
   // goes home if let go far enough (or flicked), or settles back if not. The first few pixels of a
   // gesture decide which way it goes, so the two never mix.
   const pts = new Map<number, { x: number; y: number }>();
   let moved = 0, swipe = 0, swipeY = 0, axis: '' | 'x' | 'y' = '', t0 = 0, pinch0 = 0, z0 = 1, downOnImg = false;
-  // With a mouse a drag up closes as well as a drag down; on a touch screen only down does
-  // (upward there only gives a little).
-  let mouse = false;
-  const toClose = () => (mouse ? Math.abs(swipeY) : swipeY);
+  // A drag up closes as well as a drag down.
+  const toClose = () => Math.abs(swipeY);
   const drop = () => {
-    const d = mouse || swipeY > 0 ? swipeY : swipeY / 4;
-    const k = 1 - Math.min(Math.max(toClose(), 0) / innerHeight, 1) * 0.3;
+    const d = swipeY;
+    const k = 1 - Math.min(toClose() / innerHeight, 1) * 0.3;
     img.style.transition = 'none';
     img.style.transform = `translate(${(box.w * (1 - k)) / 2}px, ${d + (box.h * (1 - k)) / 2}px) rotate(0rad) scale(${k})`;
   };
@@ -419,7 +417,7 @@ function start(target: HTMLElement) {
     if ((e.target as HTMLElement).closest('.zoom-bar')) return;
     stage.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 1) { mouse = e.pointerType === 'mouse'; stage.classList.add('is-grabbing'); moved = 0; swipe = 0; swipeY = 0; axis = ''; t0 = e.timeStamp; downOnImg = e.target === img; }
+    if (pts.size === 1) { stage.classList.add('is-grabbing'); moved = 0; swipe = 0; swipeY = 0; axis = ''; t0 = e.timeStamp; downOnImg = e.target === img; }
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
       pinch0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = z;
@@ -460,7 +458,7 @@ function start(target: HTMLElement) {
     if (moved < 6 && !downOnImg) close(); // a click on the paper
     else if (z === 1 && axis === 'y') {
       const flick = toClose() > 30 && toClose() / Math.max(1, e.timeStamp - t0) > 0.5;
-      if (toClose() > 100 || flick) close(); // a swipe down (or, with a mouse, up) closes
+      if (toClose() > 100 || flick) close(); // a swipe up or down closes
       else back();
     } else if (z === 1 && axis === 'x') {
       const flick = Math.abs(swipe) > 30 && Math.abs(swipe) / Math.max(1, e.timeStamp - t0) > 0.5;

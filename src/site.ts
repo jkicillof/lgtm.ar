@@ -1,10 +1,10 @@
 // The full site: the card table intro, the projects, the section index and the contact footer.
 import { art, rng } from './art';
-import { LOOSE_MAX, makeCards, PROJECTS, type Project, type Shot } from './content';
+import { LOOSE_MAX, makeCards, PROJECTS, SKILLS, type Project, type Shot, type Skill } from './content';
 import { introHtml, initIntro } from './intro';
 import { Table } from './table';
 import { initZoom } from './zoom';
-import { cardHtml, contactHtml, initClock, initShare, projectHtml, ratio, stackHtml, zoomAttrs, zoomButton } from './parts';
+import { cardHtml, contactHtml, initClock, initShare, projectHtml, ratio, stackHtml, tagsHtml, zoomAttrs, zoomButton } from './parts';
 import MENU_ICON from './icons/menu-open.svg?raw';
 import CLOSE_ICON from './icons/close.svg?raw';
 import DOWN_ICON from './icons/arrow-down.svg?raw';
@@ -77,6 +77,7 @@ function looseHtml(p: Project) {
         <p class="index">${p.kicker}</p>
         <h3 id="${p.id}-title">${p.title}</h3>
         ${p.subtitle ? `<p class="subtitle">${p.subtitle}</p>` : ''}
+        ${tagsHtml(p)}
       </div>
     </section>`;
 }
@@ -93,6 +94,10 @@ app.innerHTML = `
       <li><a href="#contact"><span class="n">${String(MAJORS.length + 1).padStart(2, '0')}</span>Contact</a></li>
     </ol></div>
   </nav>
+  <div class="filter" role="status" aria-live="polite" hidden>
+    <span class="filter-name"></span>
+    <button class="filter-clear" type="button" aria-label="Show all cases">${CLOSE_ICON}</button>
+  </div>
   <main>
   <section class="hero" id="intro" aria-label="Intro">
     <div class="stage">
@@ -142,6 +147,7 @@ const table = new Table(stage, els, rand, calm);
 // A card leads to the start of the case it comes from.
 table.onPick = (el) => {
   const sec = el.dataset.target ? document.getElementById(el.dataset.target) : null;
+  if (sec?.hidden) setFilter(null);
   sec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
@@ -222,7 +228,7 @@ let tocActive = -1;
 function markActiveSection() {
   const line = innerHeight * 0.4;
   let k = 0;
-  tocTargets.forEach((t, i) => { if (t.getBoundingClientRect().top <= line) k = i; });
+  tocTargets.forEach((t, i) => { if (!t.hidden && t.getBoundingClientRect().top <= line) k = i; });
   if (k === tocActive) return;
   tocLinks[tocActive]?.removeAttribute('aria-current');
   tocLinks[k].setAttribute('aria-current', 'true');
@@ -230,6 +236,54 @@ function markActiveSection() {
   revealInList(tocLinks[k]);
 }
 initShare(app);
+
+// ---------- filtering by skill: a case's tag shows only the cases that share it ----------
+// The cases (and their menu items) without it hide, and so does a stretch of smaller pieces left empty.
+// A pill beside the menu icon names the skill; its × shows everything again. The case you were
+// reading stays where it was on screen. The skill goes in the address too (?tag=…), to share.
+const filterPill = app.querySelector<HTMLElement>('.filter')!;
+const filterName = filterPill.querySelector<HTMLElement>('.filter-name')!;
+const tagBtns = [...app.querySelectorAll<HTMLButtonElement>('button.tag')];
+let filter: Skill | null = null;
+function setFilter(skill: Skill | null, anchor?: HTMLElement) {
+  if (skill === filter) return;
+  // What to hold still: the given case, or else the one the menu marks as current.
+  const keep = anchor ?? tocTargets[tocActive];
+  const before = keep?.getBoundingClientRect().top ?? 0;
+  filter = skill;
+  PROJECTS.forEach((p) => {
+    const hide = !!skill && !p.tags.includes(skill);
+    document.getElementById(p.id)!.hidden = hide;
+    toc.querySelector<HTMLElement>(`a[href="#${p.id}"]`)!.parentElement!.hidden = hide;
+  });
+  app.querySelectorAll<HTMLElement>('.loose-band').forEach((b) => {
+    b.hidden = [...b.children].every((c) => (c as HTMLElement).hidden);
+  });
+  tagBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.skill === skill)));
+  filterPill.hidden = !skill;
+  filterName.textContent = skill ?? '';
+  const url = new URL(location.href);
+  if (skill) url.searchParams.set('tag', skill); else url.searchParams.delete('tag');
+  history.replaceState(history.state, '', url);
+  if (keep && !keep.hidden) scrollBy({ top: keep.getBoundingClientRect().top - before, behavior: 'instant' });
+  tocActive = -1;
+  markActiveSection();
+}
+tagBtns.forEach((b) => b.addEventListener('click', () => {
+  const skill = b.dataset.skill as Skill;
+  setFilter(skill === filter ? null : skill, b.closest<HTMLElement>('section')!);
+}));
+filterPill.querySelector('.filter-clear')!.addEventListener('click', () => setFilter(null));
+{
+  const asked = new URLSearchParams(location.search).get('tag');
+  const skill = SKILLS.find((s) => s === asked);
+  if (skill) {
+    setFilter(skill);
+    // Arriving from a case's own page: the case it came from, once the filter has settled the layout.
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  }
+}
+
 addEventListener('scroll', markActiveSection, { passive: true });
 addEventListener('resize', markActiveSection);
 markActiveSection();
@@ -251,8 +305,15 @@ app.querySelectorAll('.gallery .shot, .loose .shot').forEach((f) => reveal.obser
 // so they overlap a little, like cards tossed down, without hiding each other.
 function scatter(table: HTMLElement) {
   const prints = [...table.querySelectorAll<HTMLElement>('.print')];
-  const sizes = prints.map((el) => ({ w: el.offsetWidth, h: el.offsetHeight }));
-  if (!sizes.length || !sizes[0].w) return;
+  // Each print's footprint once tilted (it turns about its centre), so no corner pokes past the table
+  // onto the text beside it: x and y are how far that footprint reaches past the print's own box.
+  const sizes = prints.map((el) => {
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const a = Math.abs(parseFloat(el.style.getPropertyValue('--r')) || 0) * Math.PI / 180;
+    const W = w * Math.cos(a) + h * Math.sin(a), H = w * Math.sin(a) + h * Math.cos(a);
+    return { w: W, h: H, x: (W - w) / 2, y: (H - h) / 2 };
+  });
+  if (!sizes.length || !prints[0].offsetWidth) return;
   const area = sizes.reduce((a, s) => a + s.w * s.h, 0);
   // A tight cluster: about as wide as it is tall, no wider than its share of the band.
   const band = table.closest<HTMLElement>('.loose-band');
@@ -262,7 +323,7 @@ function scatter(table: HTMLElement) {
   const share = innerWidth < 760 ? inner : inner / n - 64;
   const widest = Math.max(...sizes.map((s) => s.w));
   // On a phone the prints spread across the whole width instead.
-  const W = innerWidth < 760 ? share : Math.min(share, Math.max(widest * 1.15, Math.sqrt(area * 2.8)));
+  const W = Math.max(widest, innerWidth < 760 ? share : Math.min(share, Math.max(widest * 1.15, Math.sqrt(area * 2.8))));
   table.style.width = `${Math.round(W)}px`;
   // Short: little more than the tallest print, and tight enough that the prints overlap a bit.
   const H = Math.max(Math.max(...sizes.map((s) => s.h)) * 1.15, (area * 1.7) / W);
@@ -280,8 +341,8 @@ function scatter(table: HTMLElement) {
       if (sc === 0) break;
     }
     placed.push(best);
-    el.style.left = `${Math.round(best.x)}px`;
-    el.style.top = `${Math.round(best.y)}px`;
+    el.style.left = `${Math.round(best.x + sizes[i].x)}px`;
+    el.style.top = `${Math.round(best.y + sizes[i].y)}px`;
   });
 }
 const tables = [...app.querySelectorAll<HTMLElement>('.loose-table')];

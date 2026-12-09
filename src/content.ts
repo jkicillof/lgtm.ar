@@ -63,16 +63,16 @@ const CASES: [title: string, tags: Skill[], subtitle?: string][] = [
   ['Everywear', ['UI']],
   ['Kuvista', ['Icons']],
   ['Thinkindot', ['UI']],
-  ['Preome', ['UI', 'Illustration']],
+  ['Preome', ['Illustration']],
   ['Sikoba', ['UI', 'Logo']],
-  ['Whimsical farming kit', ['Illustration', 'Icons', 'UI']],
+  ['Whimsical farming kit', ['Illustration', 'UI']],
   ['Equilibria', ['UI', 'Illustration']],
   ['Fruits', ['Illustration']],
   ['Code games', ['UI', 'Illustration']],
   ['Circus', ['Illustration']],
   ['POAP', ['UI', 'Illustration']],
   ['Nilda Baliño', ['Illustration']],
-  ['Tugboat', ['UI', 'Logo']],
+  ['Tugboat', ['UI']],
 ];
 
 /** Placeholder gallery layouts (6-column grid), cycled through the cases until real pictures arrive. */
@@ -403,6 +403,7 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
     { src: '/projects/poirot/3-metadata.webp', ratio: '4032 / 2932', span: 6, alt: 'An activity: its metadata, its process hierarchy and its log entries' },
     { src: '/projects/poirot/1-activities.webp', ratio: '1008 / 873', size: '1008x873', span: 3, alt: 'Activities over time, filtered and grouped by duration' },
     { src: '/projects/poirot/2-item.webp', ratio: '1008 / 873', size: '1008x873', span: 3, alt: 'A log entry' },
+    { src: '/projects/poirot/logo.svg', ratio: '3 / 2', size: '352x175', span: 2, start: 3, fit: 'contain', alt: 'The Poirot logo: its name in grey, a red dot in the first “o”, over a line that branches out like the activities it follows' },
   ],
   sikoba: [
     { src: '/projects/sikoba/balance-drawer.webp', ratio: '720 / 1280', size: '720x1280', span: 2, alt: 'Your balance with each person you trade with' },

@@ -14,7 +14,7 @@ export function initSolo(p: Project) {
     <nav class="toc" aria-label="Portfolio">
       <a class="toc-btn" href="/#${p.id}" aria-label="Back to the portfolio">${BACK_ICON}</a>
     </nav>
-    <main>${projectHtml(p)}</main>
+    <main>${projectHtml(p, true)}</main>
     ${contactHtml()}`;
 
   // The case's text slides in, and each picture unmasks as it scrolls in, as in the portfolio.

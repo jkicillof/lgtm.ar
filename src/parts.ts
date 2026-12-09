@@ -1,7 +1,7 @@
 // Pieces shared by the full portfolio and the single-case pages: a case's markup, the contact
 // footer and its clock, and the gallery pictures' behaviour.
 import { art } from './art';
-import type { Card, Project, Shot } from './content';
+import { SKILLS, type Card, type Project, type Shot } from './content';
 import SHARE_ICON from './icons/share.svg?raw';
 import CHECK_ICON from './icons/check.svg?raw';
 import GITHUB_ICON from './icons/github.svg?raw';
@@ -14,7 +14,14 @@ const GITHUB = 'https://github.com/jkicillof';
 const LINKEDIN = 'https://www.linkedin.com/in/jonathan-kicillof/';
 const TZ = 'America/Argentina/Buenos_Aires';
 
-export const tags = (ts: string[]) => `<ul class="tags">${ts.map((t) => `<li>${t}</li>`).join('')}</ul>`;
+/** A case's skills, in the site's order. In the portfolio each one filters the cases to those that share it;
+ *  on a case's own page each one leads to the portfolio, filtered, at this case. */
+export const tagsHtml = (p: Project, links = false) => `<ul class="tags" aria-label="Show only cases with">${SKILLS
+  .filter((s) => p.tags.includes(s))
+  .map((s) => `<li>${links
+    ? `<a class="tag" href="/?tag=${encodeURIComponent(s)}#${p.id}">${s}</a>`
+    : `<button type="button" class="tag" data-skill="${s}" aria-pressed="false">${s}</button>`}</li>`)
+  .join('')}</ul>`;
 
 /** Each gallery picture is unmasked from one side; the side varies picture to picture. */
 export const REVEAL_FROM = ['bottom', 'left', 'top', 'right'];
@@ -49,7 +56,7 @@ export function ratio(r: string) {
 }
 
 /** A main case: its text on one side, its gallery on the other. */
-export function projectHtml(p: Project) {
+export function projectHtml(p: Project, solo = false) {
   return `<section class="project" id="${p.id}" aria-labelledby="${p.id}-title">
       <div class="info">
         <div class="info-inner">
@@ -57,6 +64,7 @@ export function projectHtml(p: Project) {
           <h2 id="${p.id}-title">${p.title}</h2>
           ${p.subtitle ? `<p class="subtitle">${p.subtitle}</p>` : ''}
           <p>${p.description}</p>
+          ${tagsHtml(p, solo)}
           ${shareHtml(p)}
         </div>
       </div>

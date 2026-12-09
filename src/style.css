@@ -293,7 +293,9 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
 .contact address { display: contents; font-style: normal; }
 .contact .big {
   --line: var(--hair);
-  width: fit-content; font: 500 clamp(2rem, 6vw, 6rem)/1.02 var(--font); letter-spacing: -0.04em;
+  width: fit-content; font: 500 clamp(2rem, 6vw, 6rem)/1.02 var(--font);
+  /* on a phone, small enough that the email fits beside the Yes/No column (it is about 8.2em wide) */
+  font-size: min(clamp(2rem, 6vw, 6rem), (100vw - 2 * var(--gutter) - var(--arm) - var(--pill) - var(--gap)) / 8.4); letter-spacing: -0.04em;
   text-decoration: none;
   background: repeating-linear-gradient(90deg, var(--line) 0 0.1875rem, transparent 0.1875rem 0.375rem) 0 calc(100% - 0.07em) / 100% 1px no-repeat;
   text-shadow:
@@ -313,7 +315,7 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
 /* One question, two answers, drawn as a little flowchart in solid hairlines: a line runs down from the
    question and branches off to "Yes" (the details) and "No" (back up to the intro). */
 .contact { --row: 1.75rem; }
-.flow { --arm: 2rem; --bend: 0.5rem; display: flex; flex-direction: column; }
+.flow { --arm: 2rem; --bend: 0.5rem; --pill: 2.875rem; --gap: 0.75rem; display: flex; flex-direction: column; }
 .flow .ask { margin-bottom: 0.25rem; }
 .branch {
   --drop: 1.25rem; /* space above each answer, which the line crosses */
@@ -331,9 +333,12 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
 }
 .branch + .branch { --drop: 2.5rem; }
 .choice {
-  display: inline-block; margin-right: 0.75rem; padding: 0 0.625rem; border-radius: 999px;
-  font-size: 0.9375rem; line-height: calc(var(--row) - 0.25rem); vertical-align: 0.0625rem; color: var(--paper); background: var(--ink);
+  align-self: start; margin-top: 0.125rem; border-radius: 999px; text-align: center;
+  font-size: 0.9375rem; line-height: calc(var(--row) - 0.25rem); color: var(--paper); background: var(--ink);
 }
+/* Yes and No keep a column of their own: each answer's words, and the details under Yes, line up to the right of the pills. */
+.branch .lead { display: grid; grid-template-columns: var(--pill) 1fr; column-gap: var(--gap); }
+.branch > address > * { margin-left: calc(var(--pill) + var(--gap)); }
 /* "Take another look" is underlined like the email and phone: dashed, solid ink on hover. */
 .branch .lead a {
   --line: var(--hair); color: inherit; text-decoration: none; padding-bottom: 0.125rem;
@@ -357,7 +362,6 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
   .flow { --arm: 1rem; } /* a shorter arm and no step in, so the email still fits on a 320px phone */
   .branch { margin-left: 0; }
 }
-@media (max-width: 21rem) { .contact .big { font-size: 1.875rem; } }
 
 @media (prefers-reduced-motion: reduce) {
   .info-inner > * { transition: none; }

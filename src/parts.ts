@@ -85,7 +85,7 @@ export const contactHtml = (solo = false) => `
     <div class="flow">
       <p class="lead ask">Looks good to you?</p>
       <div class="branch">
-        <p class="lead"><span class="choice">Yes</span>Let’s talk. I’m in Buenos Aires, where it’s <time class="clock">--:--:--</time> <span class="tz"></span>.</p>
+        <p class="lead"><span class="choice">Yes</span><span>Let’s talk. I’m in Buenos Aires, where it’s <time class="clock">--:--:--</time> <span class="tz"></span>.</span></p>
         <address>
           <a class="big" href="mailto:${EMAIL}">${EMAIL}</a>
           <a class="big" href="${WHATSAPP}" target="_blank" rel="noopener">${PHONE}</a>
@@ -94,7 +94,7 @@ export const contactHtml = (solo = false) => `
         </address>
       </div>
       <div class="branch">
-        <p class="lead"><span class="choice">No</span><a href="${solo ? '/' : ''}#intro">Take another look</a>.</p>
+        <p class="lead"><span class="choice">No</span><span><a href="${solo ? '/' : ''}#intro">Take another look</a>.</span></p>
       </div>
     </div>
     <p class="credit">Designed and built by me with TypeScript, Vite and Matter.js · <a href="${GITHUB}/lgtm.ar" target="_blank" rel="noopener">Source on GitHub</a><br />Project screens from <a href="https://manas.tech" target="_blank" rel="noopener">Manas.Tech</a>, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a></p>

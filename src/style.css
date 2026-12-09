@@ -147,7 +147,7 @@ button, input, select, textarea { font: inherit; } /* Archivo everywhere, form c
 
 .gallery {
   position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(0.75rem, 1.6vw, 1.5rem);
-  align-content: start; padding: var(--top) 0 22vh; /* first picture lines up with the title */
+  align-content: start; padding: var(--top) 0; /* first picture lines up with the title; the same room after the last */
 }
 /* A dashed line down the middle of the column gap, between the text and the pictures. */
 .gallery::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--col-gap) / -2); border-left: 1px dashed var(--hair); }

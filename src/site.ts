@@ -97,7 +97,7 @@ app.innerHTML = `
   <section class="hero" id="intro" aria-label="Intro">
     <div class="stage">
       ${introHtml(`
-          <p>I’m Jonathan Kicillof, a design engineer based in Buenos Aires: I design interfaces and build them. I work mostly on interaction design, front-end, data visualization, icons and illustration. I use AI along the way, to prototype, code and generate images. I enjoy finding elegant solutions to complex problems, usually in flip-flops.</p>
+          <p>I’m Jonathan Kicillof, a design engineer based in Buenos Aires: I design interfaces and build them. I work mostly on interaction design, front-end, data visualization, icons and illustration. I build mostly with React and TypeScript, and I’ve loved working with Svelte. I use AI along the way, to prototype, code and generate images. I enjoy finding elegant solutions to complex problems, usually in flip-flops.</p>
           <p>Most of the work below I did at <a href="https://manas.tech" target="_blank" rel="noopener">Manas.Tech</a>, as art director.</p>
           <p>I’ve also been teaching design at university since 2006, which keeps me explaining my decisions out loud and learning from people who see things differently.</p>
         `)}

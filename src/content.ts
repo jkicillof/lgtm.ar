@@ -1,4 +1,4 @@
-// Content: the real cases (alphabetical) and the cards that fall on the table.
+// Content: the real cases and the cards that fall on the table.
 // Descriptions and pictures are still placeholders until the real material is in.
 
 export type Skill = 'UI' | 'Front-end development' | 'Logo' | 'Icons' | 'Illustration' | 'Data visualization';
@@ -31,6 +31,8 @@ export interface Project {
   /** Optional second line under the title, e.g. the products inside a platform. */
   subtitle?: string;
   description: string;
+  /** What I did and who built the rest, shown under the description (main cases only). */
+  role: string;
   tags: Skill[];
   cover: number; // seed of the placeholder cover picture
   /** A real cover picture, used on the table's thumbnail cards. */
@@ -43,36 +45,50 @@ export interface Project {
 /** Smaller pieces, shown as loose cards on the way instead of full cases. */
 const MINOR = new Set(['agendame', 'circus', 'microtask-platform', 'fruits', 'kuvista', 'nilda-balino', 'userman', 'whimsical-farming-kit', 'preome']);
 
+// The cases I built myself come first, then the rest grouped by kind of problem; the smaller pieces sit between the later ones.
 const CASES: [title: string, tags: Skill[], subtitle?: string][] = [
-  ['Agendame', ['Logo']],
+  ['El Ojo de Iberoamérica platform', ['UI', 'Front-end development']],
+  ['xW²', ['UI', 'Data visualization', 'Front-end development']],
   ['Avancargo', ['UI', 'Icons']],
   ['CDx', ['Illustration', 'Icons', 'UI', 'Logo', 'Data visualization']],
   ['Cepheid', ['UI', 'Icons', 'Data visualization']],
-  ['Circus', ['Illustration']],
-  ['Citta', ['UI', 'Data visualization']],
-  ['Code games', ['UI', 'Illustration']],
-  ['Commit', ['UI']],
-  ['El Ojo de Iberoamérica platform', ['UI', 'Front-end development']],
-  ['Equilibria', ['UI', 'Illustration']],
-  ['Everywear', ['UI']],
-  ['Microtask platform', ['Illustration', 'Icons']],
-  ['Fruits', ['Illustration']],
-  ['Gates report', ['Data visualization']],
-  ['InSTEDD platform', ['Data visualization', 'Logo', 'UI', 'Illustration', 'Front-end development']],
-  ['Kuvista', ['Icons']],
-  ['Manas.tech internal tools', ['UI', 'Front-end development', 'Data visualization', 'Illustration']],
-  ['Nilda Baliño', ['Illustration']],
-  ['POAP', ['UI', 'Illustration']],
   ['Pluton', ['UI', 'Icons']],
+  ['Citta', ['UI', 'Data visualization', 'Front-end development']],
+  ['Commit', ['UI']],
   ['Poirot', ['Logo', 'Data visualization', 'UI', 'Icons', 'Front-end development']],
+  ['Gates report', ['Data visualization']],
+  ['Userman', ['Logo', 'Illustration']],
+  ['Manas.tech internal tools', ['UI', 'Front-end development', 'Data visualization', 'Illustration']],
+  ['Agendame', ['Logo']],
+  ['InSTEDD platform', ['Data visualization', 'Logo', 'UI', 'Illustration', 'Front-end development']],
+  ['Microtask platform', ['Illustration', 'Icons']],
+  ['Everywear', ['UI']],
+  ['Kuvista', ['Icons']],
+  ['Thinkindot', ['UI']],
   ['Preome', ['UI', 'Illustration']],
   ['Sikoba', ['UI', 'Logo']],
-  ['Thinkindot', ['UI']],
-  ['Tugboat', ['UI', 'Logo']],
-  ['Userman', ['Logo', 'Illustration']],
   ['Whimsical farming kit', ['Illustration', 'Icons', 'UI']],
-  ['xW²', ['UI', 'Data visualization', 'Front-end development']],
+  ['Equilibria', ['UI', 'Illustration']],
+  ['Fruits', ['Illustration']],
+  ['Code games', ['UI', 'Illustration']],
+  ['Circus', ['Illustration']],
+  ['POAP', ['UI', 'Illustration']],
+  ['Nilda Baliño', ['Illustration']],
+  ['Tugboat', ['UI', 'Logo']],
 ];
+
+/** My part in each case: what I designed, what I built, and who built the rest. Cases not listed get the default. */
+const ROLES: Record<string, string> = {
+  'el-ojo-de-iberoamerica-platform': 'Everything since 2021: the client, the project, the design and the code',
+  xw2: 'Everything: design and development, on my own',
+  'manas-tech-internal-tools': 'Design and development, on my own',
+  citta: 'Design, plus the data visualization and chart code; the team built the rest',
+  poirot: 'Logo and interface design, plus the branch visualization; the team built the rest',
+  'instedd-platform': 'Art direction across the suite and a few front-end pieces; the team built the rest',
+  'gates-report': 'The diagrams',
+  thinkindot: 'Design; Dos al Cubo’s team built it',
+};
+const DEFAULT_ROLE = 'Design; the team built it';
 
 /** Placeholder gallery layouts (6-column grid), cycled through the cases until real pictures arrive. */
 const LAYOUTS: Omit<Shot, 'seed'>[][] = [
@@ -123,9 +139,9 @@ const DESCRIPTIONS: Record<string, string> = {
   'microtask-platform': 'On this microtask platform, people take on small tasks, get paid for each one, and earn badges as they go. I designed the badge system, ladders of badges where each one tops the last, from a first step to a legend, with the badges themselves generated with AI, plus the characters and illustrations around it and the backgrounds for its maps.',
   'whimsical-farming-kit': 'Whimsical farming kit is a deck of cards for growing your own vegetables, one card per plant. Each card says what the plant needs (temperature, sun, soil pH), which plants grow well beside it, how far apart to sow it, and when to plant, care for and harvest it on a turning life-cycle dial. Notches along the edges line the cards up into a planting plan. It’s a paper UI: I designed the cards and drew the vegetables.',
   preome: 'Preome is a platform where a crowd prioritizes tasks together: everyone weighs in, and the list sorts itself by what matters most to the group. I drew its illustrations, a cast of round, rubbery characters in the sky, launched out of cannons, climbing ladders and typing on laptops in mid-air.',
-  'manas-tech-internal-tools': 'Manas.Tech builds its own tools to run itself, and shares them in its <a href="https://manas.tech/labs/" target="_blank" rel="noopener">lab</a>. The <strong>Tech radar</strong> maps which technologies the team has adopted, is assessing or is just trying, and who knows each one. With no fixed titles, the <strong>Career garden</strong> shows who is responsible, accountable, consulted or informed for every function, as a RACI table and as a garden. Pay is worked out in the open: the <strong>Competencies rubric</strong> tracks each person’s growth across areas, tracks and milestones; the <strong>Compensation tool</strong> adds up basic salary by country, competencies, role and peer review; and in <strong>Asignum</strong> everyone hands out raises to their peers, round by round. The <strong>Project genome</strong> scores how well each project fits what the team likes doing, and the <strong>Proposal builder</strong> assembles client proposals from ready-made blocks, with roadmap, scope diagrams, case studies and budget. I designed and built these tools full stack, from the interfaces and their charts to the back end. Citta, Commit and Tugboat have their own pages here.',
+  'manas-tech-internal-tools': 'Manas.Tech builds its own tools to run itself, and shares them in its <a href="https://manas.tech/labs/" target="_blank" rel="noopener">lab</a>. The <strong>Tech radar</strong> maps which technologies the team has adopted, is assessing or is just trying, and who knows each one. With no fixed titles, the <strong>Career garden</strong> shows who is responsible, accountable, consulted or informed for every function, as a RACI table and as a garden. Pay is worked out in the open: the <strong>Competencies rubric</strong> tracks each person’s growth across areas, tracks and milestones; and the <strong>Compensation tool</strong> adds up basic salary by country, competencies, role and peer review. The <strong>Project genome</strong> scores how well each project fits what the team likes doing, and the <strong>Proposal builder</strong> assembles client proposals from ready-made blocks, with roadmap, scope diagrams, case studies and budget. I designed and built these tools on my own, full stack, from the interfaces and their charts to the back end. Citta, Commit and Tugboat have their own pages here.',
   'instedd-platform': 'InSTEDD builds open-source tools for health and humanitarian teams working where resources are scarce, and Manas.Tech built many of them with InSTEDD. I was art director across the suite: I designed their logos, as one set, their interfaces and the illustrations that go with them, and built a few small front-end pieces. <strong>AIDA</strong>, made with the World Food Programme, lets humanitarian staff build their own chatbots for Messenger or Telegram, with skills, decision trees, language detection and a person stepping in when the bot can’t answer; its first bot served families in the Kakuma refugee camp, in Kenya. <strong>Surveda</strong>, made for the Bloomberg Philanthropies Data for Health Initiative together with CDC and RTI epidemiologists, designs and runs surveys on non-communicable diseases by SMS, voice calls and web; its first five countries completed 23,682 interviews. <strong>Planwise</strong>, made with Concern Worldwide, maps how long it takes people to reach care, and suggests where to build or upgrade health facilities to reach the most mothers and babies within a budget.',
-  citta: 'Citta is the internal tool <a href="https://manas.tech/labs/internal-tools/citta/" target="_blank" rel="noopener">Manas.Tech</a> runs on. It follows the company’s money and time in one place: a financial model that pours hours worked into billing, costs, salaries, taxes and reserves; scenarios that project billable hours against inflation, devaluation and fee rises; each person’s availability, billable or not, against those targets; and every expense, approved, spent or pending. I designed its interface and its charts.',
+  citta: 'Citta is the internal tool <a href="https://manas.tech/labs/internal-tools/citta/" target="_blank" rel="noopener">Manas.Tech</a> runs on. It follows the company’s money and time in one place: a financial model that pours hours worked into billing, costs, salaries, taxes and reserves; scenarios that project billable hours against inflation, devaluation and fee rises; each person’s availability, billable or not, against those targets; and every expense, approved, spent or pending. I designed its interface and charts, and coded its data visualizations.',
   'gates-report': 'A set of diagrams for a report to the Gates Foundation on public health information systems in India. They map how patients, clinics and health programs connect through telemedicine, record systems and TB tracking; how surveillance data flows from its sources into a shared database and back out as alerts and analysis; and how separate systems get integrated, one rinse-and-repeat loop at a time.',
   thinkindot: 'Thinkindot is a content management system built from scratch for newsrooms by <a href="https://www.dosalcubo.com/thinkindot-cms" target="_blank" rel="noopener">Dos al Cubo</a>. Editors write and tag each story, choose how it shows on every front page it goes to, and build those front pages live, dropping stories into templates while the rest of the newsroom works alongside. I designed its interface: the story editor, the front-page builder and the template library.',
   userman: 'Userman manages your teams across services: who has access to what on Google, Slack, GitHub, Trello and the rest, from one place. I designed its logo, a one-eyed octopus with a tentacle for each service, and a set of illustrations for the app.',
@@ -140,13 +156,13 @@ const DESCRIPTIONS: Record<string, string> = {
   cdx:
     'CDx (Connected Diagnostics), an initiative by InSTEDD and FIND, connects diagnostic devices so their results reach the people who need them: patients are notified sooner, by SMS where there’s no internet, and health systems can spot outbreaks earlier. I designed the platform’s interface, identity, icons and illustrations. The team ran pilots in tuberculosis labs in Vietnam, Peru and India, and I spent ten days in Geneva with the FIND team writing user stories and storyboards.',
   'el-ojo-de-iberoamerica-platform':
-    'El Ojo de Iberoamérica is one of the biggest advertising creativity awards in Latin America: more than 3,200 pieces from 500 agencies in 25 countries, judged by 300 industry professionals. With Manas.Tech, I built its first app in 2005, a Flash app on a DVD, and several versions after it on the web; then, for a while, I only maintained its design, until, in 2021, I took on the whole project myself. Since then I’ve run it alone: I manage the project, handle the relationship with the client, and do all the UX, design and development, since 2026 with AI speeding up the coding. That first year I redesigned and rebuilt it from scratch as three apps in a little over three months: one for agencies to register their pieces and upload their media, one for judges to watch, vote or abstain, and one for press and public to browse the winners. I also made a separate app for its young talent awards, and redrew the festival’s logo on the golden ratio.',
+    'El Ojo de Iberoamérica is one of the biggest advertising creativity awards in Latin America: more than 3,200 pieces from 500 agencies in 25 countries, judged by 300 industry professionals. With Manas.Tech, I built its first app in 2005, a Flash app on a DVD, and several versions after it on the web; then, for a while, I only maintained its design, until, in 2021, I took on the whole project myself. That first year I redesigned and rebuilt it from scratch as three apps in a little over three months: one for agencies to register their pieces and upload their media, one for judges to watch, vote or abstain, and one for press and public to browse the winners. Manas.Tech developers reviewed my code and helped me model the database at the start; since then I’ve run it alone: I manage the project, handle the relationship with the client, and do all the UX, design and development, since 2026 with AI speeding up the coding. It runs on Next.js, React and TypeScript, with a shared component library, Airtable, S3, Mercado Pago and PayPal, and a NestJS and Postgres backend. I also made a separate app for its young talent awards, and redrew the festival’s logo on the golden ratio.',
   everywear:
     'Everywear is “technology that thinks like a fashion editor”: shoppers list what’s already in their closet, and the platform builds outfits for work, dinner or an evening out by combining their own clothes with pieces from a retailer’s catalog. I designed the interfaces of the tools behind it, like the one retailers use to tag their catalog by season, style and body type. About 120,000 women have used it, and shoppers who did converted up to five times more and spent three times as much per order.',
   pluton:
     'Pluton is Biomakers’ web and mobile platform for physicians to request molecular tests for their cancer patients. Manas.Tech took it over from a previous vendor in mid-2020, fixed the interface on desktop and mobile, moved the backend from PHP to Python and had it in production in under three months. I designed the dashboard of studies by status, tumor and marker, a search with filters on more than 15 data points, and the back office.',
   poirot:
-    'Poirot is an open-source set of tools for collecting and analysing logs, built for InSTEDD. Log entries are grouped into activities, like everything a web request triggered, and Poirot follows them across threads, processes and even applications. I designed its logo and interface, from the activity timeline to the detail view that draws each activity’s process hierarchy next to its log entries, and built a few of its visual components.',
+    'Poirot is an open-source set of tools for collecting and analysing logs, built for InSTEDD. Log entries are grouped into activities, like everything a web request triggered, and Poirot follows them across threads, processes and even applications. I designed its logo and interface, from the activity timeline to the detail view that draws each activity’s process hierarchy next to its log entries, and coded that branch visualization myself.',
   sikoba:
     'Sikoba is an IOU platform: people in a community grant each other credit lines and settle up months later, so local trade keeps going even when cash is short. The challenge was to turn a trust-based economic model into an app anyone could use. Stores sign up by printing a poster with a QR code, and when two people have no credit line between them, the app finds a path through people they both trust. I designed its interface and its logo.',
   tugboat:
@@ -154,7 +170,7 @@ const DESCRIPTIONS: Record<string, string> = {
   kuvista:
     'KuVista is a digital photogrammetric plotter Manas.Tech built for Aeromapa, an Argentine aerial mapping company: desktop software to turn stereo aerial photographs into 3D data, terrain models, contours and orthophotos. It handles huge images as fluidly as an analytical plotter, with nothing more than a mouse (the wheel moves in Z), a keyboard and a single monitor. I designed its icon system, a dense set of tools that had to stay legible at a glance.',
   xw2:
-    'An internal app I designed and built for the Wolkowicz chair, where I teach Graphic Design 2 at the University of Buenos Aires, to normalize how we evaluate students using analytic, generic and longitudinal rubrics. Since 2026 AI has sped up its development, and I played around a little with generative AI to give its 404 page a random picture on every visit. It’s also the subject of my thesis for a specialization in university teaching (<a href="https://drive.google.com/file/d/1vfd5hPMIl5k3_hYaV8SrIQR_gjDMaYvA/view" target="_blank" rel="noopener">in Spanish</a>).',
+    'An internal app I designed and built for the Wolkowicz chair, where I teach Graphic Design 2 at the University of Buenos Aires, to normalize how we evaluate students using analytic, generic and longitudinal rubrics. Since 2026 AI has sped up its development, and I played around a little with generative AI to give its 404 page a random picture on every visit. It runs on Next.js, React and TypeScript, with Airtable and Google Drive, and its code is <a href="https://github.com/jkicillof/wolko-rubric" target="_blank" rel="noopener">on GitHub</a>. It’s also the subject of my thesis for a specialization in university teaching (<a href="https://drive.google.com/file/d/1vfd5hPMIl5k3_hYaV8SrIQR_gjDMaYvA/view" target="_blank" rel="noopener">in Spanish</a>).',
   commit:
     'Projects rarely fail to ship; they ship late, over budget and with less than promised, and nobody ends up happy. Commit is an internal tool at Manas that, instead of just tracking where the time went, watches the risk around every commitment and warns you before a deviation happens, not after. Scope mode organizes a project’s activities hierarchically, and in estimation mode each team member gives their own estimate and how confident they are in it, without being biased by the rest. I designed its interface.',
   'code-games':
@@ -167,7 +183,7 @@ export const SUMMARIES: Record<string, string> = {
   avancargo: 'Avancargo connects trucks with cargo in Latin America. I designed its web and mobile interfaces.',
   cdx: 'CDx connects diagnostic devices to health systems. I designed its interface, identity and icons.',
   cepheid: 'RemoteXpert turns Cepheid’s diagnostic results into dashboards. I designed its interface and icons.',
-  citta: 'Citta follows Manas.Tech’s money and time in one place. I designed its interface and charts.',
+  citta: 'Citta follows Manas.Tech’s money and time in one place. I designed it and coded its charts.',
   'code-games': 'A real-time game where you code a spaceship to battle other players. I designed its interface.',
   commit: 'Commit warns about project risk before a deviation happens. I designed its interface.',
   'el-ojo-de-iberoamerica-platform': 'One of Latin America’s biggest advertising awards. I run its platform alone, from client to code.',
@@ -175,7 +191,7 @@ export const SUMMARIES: Record<string, string> = {
   everywear: 'Everywear builds outfits from shoppers’ own closets. I designed the interfaces of its tools.',
   'gates-report': 'Diagrams for a Gates Foundation report on public health information systems in India.',
   'instedd-platform': 'Open-source tools for global health and humanitarian work. I was art director across the suite.',
-  'manas-tech-internal-tools': 'The tools Manas.Tech runs itself with, from a tech radar to a career garden. I designed them.',
+  'manas-tech-internal-tools': 'The tools Manas.Tech runs on, from a tech radar to a career garden. I designed and built them.',
   pluton: 'Biomakers’ platform for requesting molecular tests for cancer patients. I designed its interface.',
   poap: 'POAP turns attending an event into a collectible badge. I worked on its screens and illustrations.',
   poirot: 'Open-source tools for collecting and analysing logs. I designed its logo and interface.',
@@ -244,7 +260,6 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
     { src: '/projects/manas-tools/rubrics-review.webp', ratio: '1491 / 934', span: 3, alt: 'Competencies rubric: asking teammates to review a track' },
     { src: '/projects/manas-tools/compensation-1.webp', ratio: '1571 / 931', span: 3, alt: 'Compensation tool: basic salary set by the cost of living in each country' },
     { src: '/projects/manas-tools/compensation-2.webp', ratio: '1571 / 931', span: 3, alt: 'Compensation tool: the competencies component, track by track' },
-    { src: '/projects/manas-tools/asignum.webp', ratio: '1492 / 1567', span: 3, alt: 'Asignum: a round of peer review, handing out raises to each colleague from the amount available' },
     { src: '/projects/manas-tools/project-genome.webp', ratio: '1918 / 932', span: 3, alt: 'Project genome: a project’s traits on a radar against what the team prefers, with its overall fit score' },
     { src: '/projects/manas-tools/proposal-1.webp', ratio: '1919 / 933', span: 3, alt: 'Proposal builder: the roadmap section, with phases and a timeline' },
     { src: '/projects/manas-tools/proposal-2.webp', ratio: '1919 / 933', span: 3, alt: 'Proposal builder: scope, with a diagram drawn in Mermaid' },
@@ -465,6 +480,7 @@ export const PROJECTS: Project[] = CASES.map(([title, tags, subtitle], i) => {
     title,
     subtitle,
     description: DESCRIPTIONS[slug(title)] ?? PLACEHOLDER,
+    role: ROLES[slug(title)] ?? DEFAULT_ROLE,
     tags,
     cover: base + 1,
     coverSrc: coverOf(GALLERIES[slug(title)], MINOR.has(slug(title))),
@@ -492,7 +508,7 @@ const OFF_TABLE = new Set([
   '/projects/instedd/aida-test.webp', '/projects/instedd/aida-variables.webp', '/projects/instedd/aida-log-detail.webp',
   '/projects/instedd/surveda-cockpit.webp', '/projects/instedd/surveda-questionnaire.webp', '/projects/instedd/surveda-modes.webp',
   '/projects/instedd/planwise-actions.webp', '/projects/instedd/planwise-scenarios-chart.webp',
-  '/projects/manas-tools/asignum.webp', '/projects/manas-tools/proposal-1.webp', '/projects/manas-tools/proposal-2.webp',
+  '/projects/manas-tools/proposal-1.webp', '/projects/manas-tools/proposal-2.webp',
   '/projects/manas-tools/proposal-3.webp', '/projects/manas-tools/proposal-4.webp',
   '/projects/equilibria/proposal.webp', '/projects/equilibria/accepted.webp', '/projects/equilibria/goods-setup.webp',
   '/projects/poap/claim-nfc.webp', '/projects/pluton/screen-03.webp', '/projects/poirot/2-item.webp',

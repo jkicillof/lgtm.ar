@@ -8,6 +8,8 @@ import CHECK_ICON from './icons/check.svg?raw';
 const EMAIL = 'jkicillof@gmail.com';
 const PHONE = '+54 9 11 6866-5344';
 const WHATSAPP = 'https://wa.me/5491168665344';
+const GITHUB = 'https://github.com/jkicillof';
+const LINKEDIN = 'https://www.linkedin.com/in/jonathan-kicillof/';
 const TZ = 'America/Argentina/Buenos_Aires';
 
 export const tags = (ts: string[]) => `<ul class="tags">${ts.map((t) => `<li>${t}</li>`).join('')}</ul>`;
@@ -53,6 +55,7 @@ export function projectHtml(p: Project) {
           <h2 id="${p.id}-title">${p.title}</h2>
           ${p.subtitle ? `<p class="subtitle">${p.subtitle}</p>` : ''}
           <p>${p.description}</p>
+          <p class="role"><span>My part</span> ${p.role}</p>
           ${tags(p.tags)}
           ${shareHtml(p)}
         </div>
@@ -75,11 +78,12 @@ export const contactHtml = () => `
     <address>
       <a class="big" href="mailto:${EMAIL}">${EMAIL}</a>
       <a class="big" href="${WHATSAPP}" target="_blank" rel="noopener">${PHONE}</a>
+      <span class="elsewhere"><a href="${GITHUB}" target="_blank" rel="noopener">GitHub</a><a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></span>
     </address>
     <div class="where">
       <span>Based in Buenos Aires · <time class="clock">--:--:--</time> <span class="tz"></span></span>
     </div>
-    <p class="credit">Project screens from <a href="https://manas.tech" target="_blank" rel="noopener">Manas.Tech</a>, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a></p>
+    <p class="credit">Designed and built by me with TypeScript, Vite and Matter.js · <a href="${GITHUB}/lgtm.ar" target="_blank" rel="noopener">Source on GitHub</a><br />Project screens from <a href="https://manas.tech" target="_blank" rel="noopener">Manas.Tech</a>, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a></p>
   </footer>
 `;
 

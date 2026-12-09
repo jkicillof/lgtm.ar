@@ -4,7 +4,7 @@ import { LOOSE_MAX, makeCards, PROJECTS, type Card, type Project, type Shot } fr
 import { introHtml, initIntro } from './intro';
 import { Table } from './table';
 import { initZoom } from './zoom';
-import { contactHtml, initClock, initShare, projectHtml, ratio, stackHtml, zoomAttrs } from './parts';
+import { contactHtml, initClock, initShare, projectHtml, ratio, stackHtml, zoomAttrs, zoomButton } from './parts';
 import MENU_ICON from './icons/menu-open.svg?raw';
 import CLOSE_ICON from './icons/close.svg?raw';
 import DOWN_ICON from './icons/arrow-down.svg?raw';
@@ -56,23 +56,25 @@ function looseHtml(p: Project) {
         // A ladder shows one card on the table, its top badge (the most worked one); the zoom still browses it all.
         ? `<figure><img src="${s.stack[s.stack.length - 1]}" alt="${s.alt ?? ''}" loading="lazy" /></figure>`
         : `<figure${s.fit ? ` class="fit-${s.fit}"` : ''}><img src="${s.src ?? art(s.seed, 600, Math.round(600 / r))}" alt="${s.alt ?? ''}" loading="lazy" /></figure>`}
+      ${zoomButton(s.alt ?? '')}
     </div>`;
   };
   // The rest of the pictures, as one pile: it opens at its first picture and browses them all.
   const pile = rest.length
-    ? `<div class="shot print pile" data-zoom tabindex="0" role="button" aria-label="Zoom: ${rest.length} more pictures"
+    ? `<div class="shot print pile" data-zoom
         data-zoom-gallery="${p.id}" data-zoom-title="${p.title}" data-zoom-size="${rest[0].size ?? rest[0].ratio.replace(/\s*\/\s*/, 'x')}"${rest[0].size ? ' data-zoom-px' : ''}
         data-zoom-stack="${rest.flatMap((s) => s.stack ?? (s.src ? [s.src] : [])).join(' ')}"
         style="--r:${tilt()}deg; --y:${drop()}rem; --k:1; --ratio:${ratio(rest[0].ratio).toFixed(4)}; aspect-ratio:${rest[0].ratio}">
         ${stackHtml(rest.flatMap((s) => s.stack ?? (s.src ? [s.src] : [])), rest[0].seed)}
         <span class="pile-count">+${rest.flatMap((s) => s.stack ?? (s.src ? [s.src] : [])).length}</span>
+        ${zoomButton(`${rest.length} more pictures`)}
       </div>`
     : '';
   return `
     <section class="loose" id="${p.id}" aria-labelledby="${p.id}-title">
       <div class="loose-table">${shown.map(print).join('')}${pile}</div>
       <div class="loose-text">
-        <span class="index">${p.kicker}</span>
+        <p class="index">${p.kicker}</p>
         <h3 id="${p.id}-title">${p.title}</h3>
         ${p.subtitle ? `<p class="subtitle">${p.subtitle}</p>` : ''}
       </div>
@@ -91,6 +93,7 @@ app.innerHTML = `
       <li><a href="#contact"><span class="n">${String(MAJORS.length + 1).padStart(2, '0')}</span>Contact</a></li>
     </ol></div>
   </nav>
+  <main>
   <section class="hero" id="intro" aria-label="Intro">
     <div class="stage">
       ${introHtml(`
@@ -104,6 +107,7 @@ app.innerHTML = `
   </section>
 
   ${BLOCKS.map((b) => 'minors' in b ? `<div class="loose-band">${b.minors.map(looseHtml).join('')}</div>` : b.major).map((p) => typeof p === 'string' ? p : projectHtml(p)).join('')}
+  </main>
 
   ${contactHtml()}
 `;
@@ -111,7 +115,7 @@ app.innerHTML = `
 
 // ---------- the table of cards ----------
 function cardHtml(c: Card) {
-  if (c.kind === 'photo') return `<img src="${c.src ?? art(c.seed, c.w * 2, c.h * 2)}" alt="" draggable="false" />`;
+  if (c.kind === 'photo') return `<img src="${c.src ?? art(c.seed, c.w * 2, c.h * 2)}" alt="" draggable="false" />${c.caption ? `<small class="caption">${c.caption}</small>` : ''}`;
   // Only the parts a card actually has: no empty eyebrow, title or footer line.
   const eyebrow = c.eyebrow ? `<span class="eyebrow">${c.eyebrow}</span>` : '';
   const title = c.title ? `<strong>${c.title}</strong>` : '';

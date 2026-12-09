@@ -475,7 +475,7 @@ export const PROJECTS: Project[] = CASES.map(([title, tags, subtitle], i) => {
 
 /** `target` is the case a card comes from: a click on it scrolls to the start of that case. */
 export type Card =
-  | { kind: 'photo'; seed: number; w: number; h: number; src?: string; target?: string }
+  | { kind: 'photo'; seed: number; w: number; h: number; src?: string; target?: string; caption?: string }
   | { kind: 'thumb'; seed: number; src?: string; w: number; h: number; eyebrow: string; title: string; text: string; target?: string }
   | { kind: 'text'; w: number; h: number; eyebrow?: string; title: string; text?: string; big?: boolean; target?: string };
 
@@ -525,12 +525,13 @@ const WITH_PICTURES = PROJECTS.filter((p) => p.coverSrc && KICKERS[p.id] && !NO_
 const WITH_NOTES = PROJECTS.filter((p) => KICKERS[p.id] && !NO_NOTE.has(p.id));
 
 /** Real pictures for the table (in /public/table), sized to their aspect ratio. */
-const TABLE_PHOTOS: { src: string; w: number; h: number }[] = [
+const TABLE_PHOTOS: { src: string; w: number; h: number; caption?: string }[] = [
   { src: '/table/sand.jpg', w: 180, h: 240 },
   { src: '/table/essential.svg', w: 190, h: 190 },
   { src: '/table/vecindad.jpg', w: 200, h: 200 },
-  { src: '/table/cmd-space.jpg', w: 220, h: 170 },
+  { src: '/table/cmd-space.svg', w: 220, h: 170, caption: 'Consejo de abuela' },
   { src: '/table/amplio.svg', w: 190, h: 190 },
+  { src: '/table/icons.svg', w: 220, h: 165 },
 ];
 
 /**

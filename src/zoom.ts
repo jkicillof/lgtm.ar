@@ -29,13 +29,6 @@ export function initZoom(root: HTMLElement) {
     e.preventDefault();
     start(el);
   });
-  root.addEventListener('keydown', (e) => {
-    const el = e.target as HTMLElement;
-    if ((e.key === 'Enter' || e.key === ' ') && el.matches('[data-zoom]') && !open) {
-      e.preventDefault();
-      start(el);
-    }
-  });
 }
 
 /** Real pixel sizes are used as they are; ratios (and small artwork) are scaled up to MAX. */
@@ -359,7 +352,7 @@ function start(target: HTMLElement) {
       removeEventListener('keydown', onKey);
       removeEventListener('resize', onResize);
       if (!goesHome) s.el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-      s.el.focus({ preventScroll: true });
+      (s.el.querySelector<HTMLElement>('.shot-btn') ?? s.el).focus({ preventScroll: true });
     }, T + 20);
   };
 
@@ -371,7 +364,13 @@ function start(target: HTMLElement) {
     else if (act === 'close') close();
   });
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') {
+      // It's a modal: Tab and Shift+Tab go round the bar's buttons, never out onto the page behind.
+      const stops = [...bar.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+      const at = stops.indexOf(document.activeElement as HTMLButtonElement);
+      const next = at < 0 ? 0 : (at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length;
+      stops[next]?.focus();
+    } else if (e.key === 'Escape') close();
     else if (e.key === 'ArrowLeft') go(-1);
     else if (e.key === 'ArrowRight') go(1);
     else if (e.key === '+' || e.key === '=') zoomAt(z * 1.5, innerWidth / 2, innerHeight / 2, 250);

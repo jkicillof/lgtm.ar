@@ -12,12 +12,13 @@ export const introHtml = (body: string) => `
         <i class="v dashed tick"></i>
       </div>
       <div class="intro">
-        <h1 class="phrase">lgtm
-          <span class="entry">
+        <div class="phrase">
+          <h1>lgtm</h1>
+          <p class="entry">
             <span class="pron" aria-hidden="true">/ˌɛl dʒiː tiː ˈɛm/ <i>abbr.</i></span>
             <span class="sense"><span class="n">1.</span> <span class="def">looks good to me</span></span>
-          </span>
-        </h1>
+          </p>
+        </div>
         <div class="bio">${body}</div>
       </div>`;
 
@@ -31,7 +32,7 @@ export function initIntro(stage: HTMLElement) {
   const intro = stage.querySelector<HTMLElement>('.intro')!;
   const measureCtx = document.createElement('canvas').getContext('2d')!;
   function layoutIntro() {
-    const node = phrase.firstChild;
+    const node = phrase.querySelector('h1')!.firstChild;
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const word = (node.textContent ?? '').trim();
     const cs = getComputedStyle(phrase);
@@ -103,10 +104,12 @@ export function initIntro(stage: HTMLElement) {
     senseN.textContent = `${sense + 1}.`;
     scramble(senseDef, SENSES[sense]);
   }
-  let senseTimer = setInterval(nextSense, 4200);
+  // They cycle on their own until the first click; from then on each click shows the next and the
+  // cycling stays stopped (a way to pause it). With reduced motion they don't cycle at all.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let senseTimer = calm ? 0 : setInterval(nextSense, 4200);
   entry.addEventListener('click', () => {
     clearInterval(senseTimer);
     nextSense();
-    senseTimer = setInterval(nextSense, 4200);
   });
 }

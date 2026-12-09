@@ -15,9 +15,13 @@ export const tags = (ts: string[]) => `<ul class="tags">${ts.map((t) => `<li>${t
 /** Each gallery picture is unmasked from one side; the side varies picture to picture. */
 export const REVEAL_FROM = ['bottom', 'left', 'top', 'right'];
 
+/** A real button laid over a zoomable picture (a <button> can't hold its <figure>): it's what the
+ *  keyboard reaches and what a screen reader announces. Its click bubbles up to the picture. */
+export const zoomButton = (label: string) => `<button type="button" class="shot-btn" aria-label="Zoom${label ? `: ${label}` : ''}"></button>`;
+
 /** The attributes that make a picture zoomable, browsed together with the rest of its project. */
 export const zoomAttrs = (p: Project, s: Shot) =>
-  `data-zoom tabindex="0" role="button" aria-label="Zoom${s.alt ? `: ${s.alt}` : ''}"
+  `data-zoom
     data-zoom-gallery="${p.id}" data-zoom-title="${p.title}" data-zoom-size="${s.size ?? s.ratio.replace(/\s*\/\s*/, 'x')}"${s.size ? ' data-zoom-px' : ''}${s.stack ? ` data-zoom-stack="${s.stack.join(' ')}"` : ''}`;
 
 /**
@@ -45,7 +49,7 @@ export function projectHtml(p: Project) {
   return `<section class="project" id="${p.id}" aria-labelledby="${p.id}-title">
       <div class="info">
         <div class="info-inner">
-          <span class="index">${p.kicker}</span>
+          <p class="index">${p.kicker}</p>
           <h2 id="${p.id}-title">${p.title}</h2>
           ${p.subtitle ? `<p class="subtitle">${p.subtitle}</p>` : ''}
           <p>${p.description}</p>
@@ -59,7 +63,7 @@ export function projectHtml(p: Project) {
             style="grid-column:${s.start ? `${s.start} / span ${s.span}` : `span ${s.span}`}; aspect-ratio:${s.ratio}">
           ${s.stack ? stackHtml(s.stack, s.seed) : `<figure data-from="${REVEAL_FROM[s.seed % REVEAL_FROM.length]}"${s.fit ? ` class="fit-${s.fit}"` : ''}>
             <img src="${s.src ?? art(s.seed, 800, Math.round(800 / ratio(s.ratio)))}" alt="${s.alt ?? ''}" loading="lazy" />
-          </figure>`}</div>`).join('')}
+          </figure>`}${zoomButton(s.alt ?? '')}</div>`).join('')}
       </div>
     </section>`;
 }
@@ -68,8 +72,10 @@ export function projectHtml(p: Project) {
 export const contactHtml = () => `
   <footer class="contact" id="contact" aria-label="Contact">
     <p class="lead">Looks good to you? Let’s talk.</p>
-    <a class="big" href="mailto:${EMAIL}">${EMAIL}</a>
-    <a class="big" href="${WHATSAPP}" target="_blank" rel="noopener">${PHONE}</a>
+    <address>
+      <a class="big" href="mailto:${EMAIL}">${EMAIL}</a>
+      <a class="big" href="${WHATSAPP}" target="_blank" rel="noopener">${PHONE}</a>
+    </address>
     <div class="where">
       <span>Based in Buenos Aires · <time class="clock">--:--:--</time> <span class="tz"></span></span>
     </div>

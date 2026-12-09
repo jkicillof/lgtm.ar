@@ -408,6 +408,7 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
     { src: '/projects/sikoba/balance-drawer.webp', ratio: '720 / 1280', size: '720x1280', span: 2, alt: 'Your balance with each person you trade with' },
     { src: '/projects/sikoba/credit-line-help.webp', ratio: '720 / 1280', size: '720x1280', span: 2, alt: 'Credit conversion, explained: trusted intermediaries let you trade beyond your own network' },
     { src: '/projects/sikoba/contact.webp', ratio: '720 / 1280', size: '720x1280', span: 2, alt: 'A contact, and the credit lines between you' },
+    { src: '/projects/sikoba/logo.svg', ratio: '1 / 1', size: '221x269', span: 2, start: 3, fit: 'contain', alt: 'The Sikoba logo' },
   ],
   tugboat: [
     { src: '/projects/tugboat/icons.svg', ratio: '692 / 216', span: 6, fit: 'contain', alt: 'Tugboat’s icon system' },

@@ -4,6 +4,8 @@ import { art } from './art';
 import type { Card, Project, Shot } from './content';
 import SHARE_ICON from './icons/share.svg?raw';
 import CHECK_ICON from './icons/check.svg?raw';
+import GITHUB_ICON from './icons/github.svg?raw';
+import LINKEDIN_ICON from './icons/linkedin.svg?raw';
 
 const EMAIL = 'jkicillof@gmail.com';
 const PHONE = '+54 9 11 6866-5344';
@@ -55,8 +57,6 @@ export function projectHtml(p: Project) {
           <h2 id="${p.id}-title">${p.title}</h2>
           ${p.subtitle ? `<p class="subtitle">${p.subtitle}</p>` : ''}
           <p>${p.description}</p>
-          <p class="role"><span>My part</span> ${p.role}</p>
-          ${tags(p.tags)}
           ${shareHtml(p)}
         </div>
       </div>
@@ -78,7 +78,8 @@ export const contactHtml = () => `
     <address>
       <a class="big" href="mailto:${EMAIL}">${EMAIL}</a>
       <a class="big" href="${WHATSAPP}" target="_blank" rel="noopener">${PHONE}</a>
-      <span class="elsewhere"><a href="${GITHUB}" target="_blank" rel="noopener">GitHub</a><a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></span>
+      <a class="elsewhere" href="${GITHUB}" target="_blank" rel="noopener" aria-label="GitHub: jkicillof">${GITHUB_ICON}<span>jkicillof</span></a>
+      <a class="elsewhere" href="${LINKEDIN}" target="_blank" rel="noopener" aria-label="LinkedIn: jonathan-kicillof">${LINKEDIN_ICON}<span>jonathan-kicillof</span></a>
     </address>
     <div class="where">
       <span>Based in Buenos Aires · <time class="clock">--:--:--</time> <span class="tz"></span></span>

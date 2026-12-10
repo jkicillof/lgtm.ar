@@ -122,10 +122,13 @@ const hero = app.querySelector<HTMLElement>('.hero')!;
 const bar = app.querySelector<HTMLElement>('.progress i')!;
 const stage = app.querySelector<HTMLElement>('.stage')!;
 const layer = app.querySelector<HTMLElement>('.cards')!;
-// The scroll hint takes you down to the first piece of work, sweeping the cards away on the way.
+// The scroll hint takes you down to the next thing showing, sweeping the cards away on the way: the first
+// piece of work, or the first one a tag filter left (or, if nothing follows, the contact).
 app.querySelector<HTMLElement>('.hint')!.addEventListener('click', (e) => {
   e.preventDefault();
-  (hero.nextElementSibling as HTMLElement | null)?.scrollIntoView({ behavior: 'smooth' });
+  let next = hero.nextElementSibling as HTMLElement | null;
+  while (next && next.hidden) next = next.nextElementSibling as HTMLElement | null;
+  (next ?? app.querySelector<HTMLElement>('#contact'))?.scrollIntoView({ behavior: 'smooth' });
 });
 const rand = rng(Date.now() % 100000);
 const small = innerWidth < 760;
@@ -178,6 +181,44 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// ---------- the scroll hint gets cheekier ----------
+// Someone lingering on the intro may not know there's more below. After a while at the top the hint
+// says so plainly; someone busy moving the cards gets it sooner, and then a little louder each time.
+// The first real scroll (remembered for the visit, so a new visit starts again) ends it, and puts the
+// plain "Scroll" back.
+const HINT_LINES = ['The work is down here', 'Nice throw. The work is below, though', 'OK, you’ve won the table. Scroll?'];
+const HINT_PLAY = [8, 16, 26]; // seconds of moving cards before each line
+const HINT_IDLE = 15; // or, for the first (plain) line only, seconds at the top whatever they're doing
+const hintEl = app.querySelector<HTMLElement>('.hint')!;
+const hintText = hintEl.querySelector('span')!;
+let scrolled = sessionStorage.getItem('scrolled') === '1' || location.hash.length > 1;
+if (!scrolled) {
+  let played = 0, waited = 0, step = 0, lastPlay = -Infinity;
+  table.onPlay = () => (lastPlay = performance.now());
+  const timer = setInterval(() => {
+    if (scrolled || heroProgress() > 0.15) { // past where the hint has faded out (its opacity is 1 − 8p)
+      scrolled = true;
+      sessionStorage.setItem('scrolled', '1');
+      clearInterval(timer);
+      // Back at the top later, it's the plain hint again (it has faded out by now, so the swap isn't seen).
+      hintText.textContent = 'Scroll';
+      hintEl.classList.remove('is-bump');
+      return;
+    }
+    if (document.hidden) return; // only time with the page in view counts
+    waited++;
+    // Play counts only while cards are moving (one moved in the last two seconds).
+    if (performance.now() - lastPlay <= 2000) played++;
+    const due = step < HINT_LINES.length && (played >= HINT_PLAY[step] || (step === 0 && waited >= HINT_IDLE));
+    if (due) {
+      hintText.textContent = HINT_LINES[step++];
+      hintEl.classList.remove('is-bump');
+      void hintEl.offsetWidth; // restart the bump
+      hintEl.classList.add('is-bump');
+    }
+  }, 1000);
+}
 
 // ---------- project titles slide in as their section arrives ----------
 // Only once: on the way out they don't fade, they just scroll away as the next section's title takes over.

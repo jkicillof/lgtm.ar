@@ -120,11 +120,22 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
   font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: #858585; /* ≈ --muted once inverted on the paper */
   opacity: calc(1 - var(--p, 0) * 8);
   display: flex; flex-direction: column; align-items: center; gap: 0.125rem;
+  width: max-content; max-width: calc(100vw - 2rem); text-align: center;
 }
 .hint svg { width: 1.25rem; height: 1.25rem; }
+/* Hung under the intro's bottom line (layoutIntro sets its top); on a short screen, the arrow beside the words. */
+.hint[style*="top"] { bottom: auto; }
+.hint.is-row { flex-direction: row; gap: 0.375rem; }
 /* Every five seconds it nudges down twice, pointing the way. */
 @media (prefers-reduced-motion: no-preference) {
   .hint { animation: hint-nudge 3s var(--ease) 1.5s infinite; }
+  /* each new line arrives with a hop, then the hint goes back to nudging */
+  .hint.is-bump { animation: hint-bump 0.7s var(--ease), hint-nudge 3s var(--ease) 2s infinite; }
+}
+@keyframes hint-bump {
+  0% { translate: 0 0.75rem; opacity: 0; }
+  50% { translate: 0 -0.375rem; opacity: 1; }
+  100% { translate: 0 0; }
 }
 @keyframes hint-nudge {
   0%, 40%, 100% { translate: 0 0; }

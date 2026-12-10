@@ -49,6 +49,8 @@ export class Table {
 
   /** Called with a card's element when it's clicked or tapped (not dragged). */
   onPick: ((el: HTMLElement) => void) | null = null;
+  /** Called whenever a hand actually moves a card: brushed by the mouse or dragged by a finger. */
+  onPlay: (() => void) | null = null;
   /** Where and when a finger came down on a card, to tell a tap from a drag. */
   private tap: { x: number; y: number; t: number } | null = null;
 
@@ -270,6 +272,7 @@ export class Table {
     const tx = clamp(x + ox, 0, this.vw), ty = clamp(y + oy, 0, this.vh);
     const vx = tx - b.position.x, vy = ty - b.position.y;
     Body.setPosition(b, { x: tx, y: ty });
+    this.onPlay?.();
     // Carry the finger's speed, so the card shoves the ones it hits and keeps sliding when let go.
     Body.setVelocity(b, { x: clamp(vx, -40, 40), y: clamp(vy, -40, 40) });
   }
@@ -292,6 +295,7 @@ export class Table {
     const dy = y - prev.y;
     if (Math.abs(dx) + Math.abs(dy) < 0.5) return;
     const hits = this.hitsAt(x, y, 6);
+    if (hits.length) this.onPlay?.();
     hits.forEach((it, k) => {
       const b = it.body!;
       const f = 0.38 * Math.pow(0.45, k);

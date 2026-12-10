@@ -77,7 +77,23 @@ export function initIntro(stage: HTMLElement) {
     const leftX = Math.min(vw * 0.09, ink.left - gap);
     const rightX = Math.max(vw * 0.91, right + gap);
     set('top', { top: `${topY}px`, display: topY > 8 ? '' : 'none' }, vw);
-    set('bottom', { top: `${bottom + gap}px`, display: bottom + gap < vh - 8 ? '' : 'none' }, vw);
+    // The scroll hint rests centred between the bottom line and the screen's edge. Where that's too tight,
+    // the arrow moves beside the words; where even that doesn't fit, the line comes up a little (never
+    // closer than 12px to the text). Only on a screen too short for even that does the line give way.
+    let lineY = bottom + gap;
+    const hint = stage.querySelector<HTMLElement>('.hint');
+    if (hint) {
+      hint.classList.remove('is-row');
+      hint.style.top = '';
+      if (lineY < vh - 8) {
+        const room = () => vh - lineY - hint.offsetHeight; // free space around the hint's box (its padding is a margin of its own)
+        if (room() < 8) hint.classList.add('is-row');
+        if (room() < 8) lineY = Math.max(bottom + 12, vh - hint.offsetHeight - 8);
+        if (room() >= 8) hint.style.top = `${(lineY + room() / 2).toFixed(1)}px`;
+        else { hint.classList.remove('is-row'); lineY = vh; }
+      }
+    }
+    set('bottom', { top: `${lineY}px`, display: lineY < vh - 8 ? '' : 'none' }, vw);
     set('left', { left: `${leftX}px`, display: leftX > 8 ? '' : 'none' }, vh);
     set('right', { left: `${rightX}px`, display: rightX < vw - 8 ? '' : 'none' }, vh);
     // A short tick from the top edge down to the top line, over the gap between t and m.

@@ -3,6 +3,7 @@ import { art, rng } from './art';
 import { LOOSE_MAX, makeCards, PROJECTS, SKILLS, type Project, type Shot, type Skill } from './content';
 import { introHtml, initIntro } from './intro';
 import { Table } from './table';
+import { initLift } from './lift';
 import { initZoom } from './zoom';
 import { cardHtml, contactHtml, initClock, initShare, projectHtml, ratio, stackHtml, tagsHtml, zoomAttrs, zoomButton } from './parts';
 import MENU_ICON from './icons/menu-open.svg?raw';
@@ -147,12 +148,16 @@ const els = cards.map((c) => {
 // Lay the intro out first, so the cards know where its text really sits when they pick where to land.
 initIntro(stage);
 const table = new Table(stage, els, rand, calm);
-// A card leads to the start of the case it comes from.
-table.onPick = (el) => {
-  const sec = el.dataset.target ? document.getElementById(el.dataset.target) : null;
-  if (sec?.hidden) setFilter(null);
-  sec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-};
+// A clicked card is lifted off the table, with a way to the start of the case it comes from.
+initLift(
+  table,
+  (id) => PROJECTS.find((p) => p.id === id)?.title,
+  (id) => {
+    const sec = document.getElementById(id);
+    if (sec?.hidden) setFilter(null);
+    sec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+);
 
 // Scroll progress through the intro: 0 at the top, 1 when the cards are all off the table.
 function heroProgress() {

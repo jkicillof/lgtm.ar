@@ -1,7 +1,8 @@
 // The table: a top view of cards dropped onto a desk.
 // Each card falls toward the viewer's table (big and blurry-shadowed, shrinking as it lands), then
 // becomes a 2D rigid body (matter-js, no gravity: it's a tabletop) that slides, spins and jostles.
-// Moving the mouse brushes the cards around. Scrolling sweeps them off the table.
+// A mouse or a finger grabs a card and drags it (and throws it, let go mid-move); a click or a tap
+// lifts it. Scrolling sweeps them off the table.
 import Matter from 'matter-js';
 
 const { Engine, Bodies, Body, Composite } = Matter;
@@ -40,16 +41,24 @@ export class Table {
   private acc = 0;
   private last = performance.now();
   private progress = 0;
-  private pointer: { x: number; y: number } | null = null;
   private vw = 0;
   private vh = 0;
-  /** A card being dragged by a finger, and where on the card it was picked up. */
-  private drag: { it: Item; ox: number; oy: number } | null = null;
+  /**
+   * A card being held: where on the card it was picked up, where the hand wants it (each physics step
+   * steers it there), the hand's recent positions (for the speed of a throw), and its own mass and
+   * inertia, put back when it's let go.
+   */
+  private drag: {
+    it: Item; ox: number; oy: number; tx: number; ty: number;
+    trail: { x: number; y: number; t: number }[]; mass: number; inertia: number;
+  } | null = null;
+  /** A mouse drag just ended over the table: the click that follows it isn't for what lies under the card. */
+  private swallow = false;
   private topZ = 0;
 
   /** Called with a card's element when it's clicked or tapped (not dragged). */
   onPick: ((el: HTMLElement) => void) | null = null;
-  /** Called whenever a hand actually moves a card: brushed by the mouse or dragged by a finger. */
+  /** Called whenever a hand actually moves a card: dragged by the mouse or a finger. */
   onPlay: (() => void) | null = null;
   /** Where and when a finger came down on a card, to tell a tap from a drag. */
   private tap: { x: number; y: number; t: number } | null = null;
@@ -132,19 +141,27 @@ export class Table {
     });
     this.buildWalls();
     addEventListener('resize', () => { this.measure(); this.buildWalls(); });
-    addEventListener('pointermove', (e) => this.brush(e));
-    addEventListener('pointerleave', () => (this.pointer = null));
+    addEventListener('pointermove', (e) => this.hover(e));
+    // Mouse (and pen): the same as a finger, a press on a card picks it up, a quick click lifts it.
+    stage.addEventListener('pointerdown', (e) => this.pointerDown(e));
+    stage.addEventListener('pointermove', (e) => this.pointerMove(e));
+    stage.addEventListener('pointerup', (e) => this.pointerUp(e));
+    stage.addEventListener('pointercancel', () => this.release(0));
+    // While a card is held, nothing under it starts a selection or a native drag (which would cancel the pointer).
+    stage.addEventListener('mousedown', (e) => { if (this.drag) e.preventDefault(); });
+    stage.addEventListener('dragstart', (e) => { if (this.drag) e.preventDefault(); });
     // Touch: a finger on a card picks it up and drags it (and flings it on release);
     // a finger on the bare table scrolls the page as usual.
     stage.addEventListener('touchstart', (e) => this.touchStart(e), { passive: false });
     stage.addEventListener('touchmove', (e) => this.touchMove(e), { passive: false });
     stage.addEventListener('touchend', (e) => this.touchEnd(e));
-    // A click on a card (the cards themselves let the pointer through, so it's found by position).
+    // The click after a drag or a lift belonged to the card, not to the text lying under it.
     stage.addEventListener('click', (e) => {
-      if (this.progress > 0.02 || (e.target as HTMLElement).closest('a, button, .hint')) return;
-      const it = this.hitsAt(...this.xy(e), 0)[0];
-      if (it) this.onPick?.(it.el);
-    });
+      if (!this.swallow) return;
+      this.swallow = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
     stage.addEventListener('touchcancel', () => (this.drag = null));
     this.topZ = this.items.length;
   }
@@ -238,77 +255,144 @@ export class Table {
     return [e.clientX - r.left, e.clientY - r.top];
   }
 
-  private touchEnd(e: TouchEvent) {
-    const t = e.changedTouches[0];
-    // Barely moved and quickly let go: a tap, which picks the card instead of dragging it.
-    if (this.drag && this.tap && t && Math.hypot(t.clientX - this.tap.x, t.clientY - this.tap.y) < 10 && e.timeStamp - this.tap.t < 350) {
-      this.onPick?.(this.drag.it.el);
+  /** The card under (x, y) is picked up: it comes to the top of the pile and follows the hand. */
+  private grab(x: number, y: number, now: number) {
+    if (this.progress > 0.02) return false;
+    const it = this.hitsAt(x, y, 0)[0];
+    if (!it?.body) return false;
+    const b = it.body;
+    const p = b.position;
+    this.drag = { it, ox: p.x - x, oy: p.y - y, tx: p.x, ty: p.y, trail: [{ x: p.x, y: p.y, t: now }], mass: b.mass, inertia: b.inertia };
+    // Held, it's heavy and keeps the angle it was picked up at: it shoves the cards it hits, but they
+    // can't push it off the hand or turn it.
+    Body.setMass(b, b.mass * 30);
+    Body.setInertia(b, Infinity);
+    Body.setAngularVelocity(b, 0);
+    it.z = ++this.topZ;
+    it.el.style.zIndex = String(it.z);
+    return true;
+  }
+
+  /** The hand moved: the card is steered there on the next physics steps (see `update`). */
+  private move(x: number, y: number, now: number) {
+    const d = this.drag!;
+    const tx = clamp(x + d.ox, 0, this.vw), ty = clamp(y + d.oy, 0, this.vh);
+    if (tx === d.tx && ty === d.ty) return;
+    d.tx = tx; d.ty = ty;
+    d.trail.push({ x: tx, y: ty, t: now });
+    while (d.trail.length > 2 && now - d.trail[0].t > 100) d.trail.shift();
+    this.onPlay?.();
+  }
+
+  /** Let go: thrown at the hand's speed if it was still moving, dropped where it is if it had stopped. */
+  private release(now: number) {
+    const d = this.drag;
+    const b = d?.it.body;
+    if (d && b) {
+      if (!b.isStatic) {
+        Body.setPosition(b, { x: d.tx, y: d.ty }); // where the hand left it, even if no step got it there yet
+        Body.setMass(b, d.mass); // light and free to turn again
+        Body.setInertia(b, d.inertia);
+      }
+      const first = d.trail[0], last = d.trail[d.trail.length - 1];
+      const dt = last.t - first.t;
+      const v = now - last.t > 60 || dt <= 0 ? { x: 0, y: 0 }
+        : { x: clamp(((last.x - first.x) / dt) * STEP, -40, 40), y: clamp(((last.y - first.y) / dt) * STEP, -40, 40) };
+      Body.setVelocity(b, v);
+      Body.setAngularVelocity(b, 0);
     }
     this.drag = null;
+  }
+
+  private touchEnd(e: TouchEvent) {
+    const t = e.changedTouches[0];
+    const it = this.drag?.it;
+    // Barely moved and quickly let go: a tap, which lifts the card instead of dragging it.
+    const tap = it && this.tap && t && Math.hypot(t.clientX - this.tap.x, t.clientY - this.tap.y) < 10 && e.timeStamp - this.tap.t < 350;
+    this.release(e.timeStamp);
     this.tap = null;
+    if (tap) this.onPick?.(it.el);
   }
 
   private touchStart(e: TouchEvent) {
-    if (e.touches.length !== 1 || this.progress > 0.02) return;
+    if (e.touches.length !== 1) return;
     if ((e.target as HTMLElement).closest('.hint')) return; // a tap on the scroll hint is for the hint
     const { x, y } = this.local(e.touches[0]);
-    const it = this.hitsAt(x, y, 0)[0];
-    if (!it?.body) return;
+    if (!this.grab(x, y, e.timeStamp)) return;
     e.preventDefault(); // this touch moves the card, not the page
     this.tap = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp };
-    const p = it.body.position;
-    this.drag = { it, ox: p.x - x, oy: p.y - y };
-    // The picked-up card comes to the top of the pile.
-    it.z = ++this.topZ;
-    it.el.style.zIndex = String(it.z);
   }
 
   private touchMove(e: TouchEvent) {
     if (!this.drag) return;
     e.preventDefault();
-    const { it, ox, oy } = this.drag;
-    const b = it.body!;
     const { x, y } = this.local(e.touches[0]);
-    const tx = clamp(x + ox, 0, this.vw), ty = clamp(y + oy, 0, this.vh);
-    const vx = tx - b.position.x, vy = ty - b.position.y;
-    Body.setPosition(b, { x: tx, y: ty });
-    this.onPlay?.();
-    // Carry the finger's speed, so the card shoves the ones it hits and keeps sliding when let go.
-    Body.setVelocity(b, { x: clamp(vx, -40, 40), y: clamp(vy, -40, 40) });
+    this.move(x, y, e.timeStamp);
   }
 
-  /** The pointer brushes across the cards it touches, topmost ones most. */
-  private brush(e: PointerEvent) {
-    if (e.pointerType === 'touch') return; // on touch screens a drag is a scroll
-    // Only the table itself brushes: over anything laid on top of it (the section index) the cards stay put.
-    if (!this.stage.contains(e.target as Node)) { this.pointer = null; return; }
+  private pointerDown(e: PointerEvent) {
+    if (e.pointerType === 'touch' || e.button !== 0) return; // fingers have their own handlers
+    if ((e.target as HTMLElement).closest('a, button, .hint')) return;
+    if (!this.grab(...this.xy(e), e.timeStamp)) return;
+    e.preventDefault(); // no text selection under the card
+    this.stage.setPointerCapture(e.pointerId);
+    this.tap = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    this.stage.classList.add('is-grabbing');
+  }
+
+  private pointerMove(e: PointerEvent) {
+    if (e.pointerType === 'touch' || !this.drag) return;
+    this.move(...this.xy(e), e.timeStamp);
+  }
+
+  private pointerUp(e: PointerEvent) {
+    if (e.pointerType === 'touch' || !this.drag) return;
+    const it = this.drag.it;
+    const tap = this.tap && Math.hypot(e.clientX - this.tap.x, e.clientY - this.tap.y) < 6 && e.timeStamp - this.tap.t < 350;
+    this.release(e.timeStamp);
+    this.tap = null;
+    this.stage.classList.remove('is-grabbing');
+    this.swallow = true;
+    setTimeout(() => (this.swallow = false), 0);
+    if (tap) this.onPick?.(it.el);
+  }
+
+  /** An open hand over a card that can be picked up. */
+  private hover(e: PointerEvent) {
+    if (e.pointerType === 'touch' || this.drag) return;
+    const over = this.stage.contains(e.target as Node) && !(e.target as HTMLElement).closest('a, button, .hint') && this.progress <= 0.02;
+    this.stage.classList.toggle('is-grab', over && this.hitsAt(...this.xy(e), 0).length > 0);
+  }
+
+  /** Picks a landed card up off the table, to be shown lifted elsewhere: it's hidden and held still. */
+  lift(el: HTMLElement) {
+    const it = this.items.find((x) => x.el === el && x.body);
+    if (!it) return null;
+    if (this.drag?.it === it) this.release(0);
+    Body.setStatic(it.body!, true);
+    it.el.style.visibility = 'hidden';
+    return this.pose(el);
+  }
+
+  /** Where a card lies on screen: its centre in viewport px, its angle and its size. */
+  pose(el: HTMLElement) {
+    const it = this.items.find((x) => x.el === el && x.body);
+    if (!it) return null;
     const r = this.stage.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    const prev = this.pointer;
-    this.pointer = { x, y };
-    // A hand over a card that leads somewhere.
-    const top = this.progress > 0.02 ? undefined : this.hitsAt(x, y, 0)[0];
-    this.stage.style.cursor = top?.el.dataset.target ? 'pointer' : '';
-    if (!prev || this.progress > 0.02) return;
-    const dx = x - prev.x;
-    const dy = y - prev.y;
-    if (Math.abs(dx) + Math.abs(dy) < 0.5) return;
-    const hits = this.hitsAt(x, y, 6);
-    if (hits.length) this.onPlay?.();
-    hits.forEach((it, k) => {
-      const b = it.body!;
-      const f = 0.38 * Math.pow(0.45, k);
-      let vx = b.velocity.x + dx * f;
-      let vy = b.velocity.y + dy * f;
-      const sp = Math.hypot(vx, vy);
-      if (sp > 26) { vx *= 26 / sp; vy *= 26 / sp; }
-      Body.setVelocity(b, { x: vx, y: vy });
-      // Brushing off-centre spins the card.
-      const rx = x - b.position.x;
-      const ry = y - b.position.y;
-      Body.setAngularVelocity(b, clamp(b.angularVelocity + ((rx * dy - ry * dx) / (it.w * it.h)) * 0.5 * f, -0.25, 0.25));
-    });
+    const b = it.body!;
+    return { x: r.left + b.position.x, y: r.top + b.position.y, a: b.angle, w: it.w, h: it.h };
+  }
+
+  /** Puts a lifted card back where it was, on top of the pile. */
+  drop(el: HTMLElement) {
+    const it = this.items.find((x) => x.el === el && x.body);
+    if (!it) return;
+    Body.setStatic(it.body!, false);
+    Body.setVelocity(it.body!, { x: 0, y: 0 });
+    Body.setAngularVelocity(it.body!, 0);
+    it.z = ++this.topZ;
+    it.el.style.zIndex = String(it.z);
+    it.el.style.visibility = '';
   }
 
   update(now = performance.now()) {
@@ -316,6 +400,13 @@ export class Table {
     this.last = now;
     this.acc += dt;
     while (this.acc >= STEP) {
+      // A held card heads straight for the hand each step (its speed is what shoves the others).
+      const d = this.drag;
+      if (d?.it.body && !d.it.body.isStatic) {
+        const b = d.it.body;
+        Body.setVelocity(b, { x: clamp(d.tx - b.position.x, -60, 60), y: clamp(d.ty - b.position.y, -60, 60) });
+        Body.setAngularVelocity(b, 0);
+      }
       Engine.update(this.engine, STEP);
       this.acc -= STEP;
     }

@@ -22,9 +22,10 @@ body {
   margin: 0; color: var(--ink); font: 400 16px/1.5 var(--font);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-/* Paper grain over everything: a fine noise tile, multiplied so it only darkens a touch. */
-body::after {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 10000;
+/* Paper grain: a fine noise tile, multiplied so it only darkens a touch. Over the whole page, under the
+   menu, the progress bar and the zoom; the table brings it up over its own paper and text (but not the cards). */
+body::after, .cards::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 8000;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 220px 220px; opacity: 0.22; mix-blend-mode: multiply;
 }
@@ -36,7 +37,7 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
 
 /* ---------- intro: the table ---------- */
 .hero { height: 140vh; position: relative; } /* 40vh of scroll pushes the cards away, then the page moves on */
-.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.stage { position: sticky; top: 0; z-index: 8001; height: 100vh; height: 100svh; overflow: hidden; background: var(--paper); } /* over the page's grain (opaque, so it isn't doubled: it has its own, under the cards), under the menu */
 
 .hairlines i { position: absolute; display: block; border: 0 solid var(--hair); }
 .hairlines .h { left: 0; right: 0; border-top-width: 1px; }
@@ -78,7 +79,8 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
 .bio p { margin: 0 0 0.8em; }
 .bio p:last-child { margin-bottom: 0; }
 
-.cards { position: absolute; inset: 0; pointer-events: none; } /* the pointer reaches the headline through the gaps; the brush listens on the window */
+.cards { position: absolute; inset: 0; pointer-events: none; } /* the pointer reaches the headline through the gaps; the table listens on the stage */
+.cards::before { position: absolute; z-index: 0; } /* the table's grain: over the intro, under every card (they're z 1 and up) */
 .card {
   position: absolute; left: 0; top: 0; overflow: hidden;
   background: #fff; border-radius: 0.875rem; will-change: transform;
@@ -112,6 +114,39 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
 .card.thumb small { margin-top: 0; }
 .card.big .txt { justify-content: space-between; }
 .card.big strong { font-size: 4rem; font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
+/* An open hand over a card, a closed one while it's held (as in the zoom), whatever lies under it. */
+.stage.is-grab, .stage.is-grab * { cursor: grab; }
+.stage.is-grabbing, .stage.is-grabbing * { cursor: grabbing; }
+
+/* A card lifted off the table (lift.ts): a full-screen dialog over the page, blurred behind it. */
+.lift {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--ink); font-family: var(--font);
+}
+.lift::backdrop { background: transparent; }
+.lift:focus { outline: none; }
+.lift-veil {
+  position: absolute; inset: 0; background: rgb(251 251 251 / 0.45);
+  -webkit-backdrop-filter: blur(0.75rem) grayscale(0.75); backdrop-filter: blur(0.75rem) grayscale(0.75);
+  opacity: 0; transition: opacity 0.45s var(--ease);
+}
+.lift.is-open .lift-veil { opacity: 1; }
+.lift-card { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; pointer-events: none; }
+.lift-card .card { position: relative; will-change: auto; }
+/* One row, centred under the card. */
+.lift-actions {
+  position: absolute; left: 50%; display: flex; align-items: center; gap: 0.25rem;
+  translate: -50% 0.5rem; opacity: 0; transition: opacity 0.25s var(--ease), translate 0.25s var(--ease);
+}
+.lift.is-open .lift-actions { translate: -50% 0; opacity: 1; transition-duration: 0.4s, 0.6s; transition-delay: 0.3s; }
+.lift.is-leaving { opacity: 0; transition: opacity 0.25s var(--ease); }
+.lift-go, .lift-close {
+  padding: 0.5rem 0.75rem; border: 0; border-radius: 999px; background: transparent;
+  font: 500 0.9375rem/1.25rem var(--font); letter-spacing: -0.01em; cursor: pointer;
+}
+.lift-go { color: var(--ink); }
+.lift-close { color: var(--muted); }
+.lift-go:hover, .lift-close:hover { color: var(--ink); background: rgb(0 0 0 / 0.05); }
 
 .hint {
   position: absolute; left: 50%; bottom: 0.875rem; margin: 0; transform: translateX(-50%); /* its padding brings the text back where it was */

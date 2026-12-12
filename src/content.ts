@@ -276,10 +276,10 @@ const GALLERIES: Record<string, Omit<Shot, 'seed'>[]> = {
     { src: '/projects/instedd/ill-families.svg', ratio: '158 / 139', span: 3, fit: 'contain', alt: 'Illustration: an old man with a cane, a baby and a pregnant woman, each on their own coloured floor' },
   ],
   citta: [
-    { src: '/projects/citta/financial-model.webp', ratio: '966 / 738', span: 6, alt: 'The financial model: a Sankey diagram from hours to billing, then costs, salaries, contributions, expenses, taxes and reserves, with a sparkline for each line item' },
-    { src: '/projects/citta/scenarios.webp', ratio: '966 / 694', span: 3, alt: 'Scenarios: estimated billable hours against baseline, average and ideal rises, from exchange rate, devaluation, inflation and margin' },
-    { src: '/projects/citta/availability.webp', ratio: '966 / 609', span: 3, alt: 'Availability: one person’s billable, non-billable and uncovered hours by week, against the rise targets' },
-    { src: '/projects/citta/expenses.webp', ratio: '966 / 1079', span: 4, start: 2, alt: 'Expenses: a bar of unknown, approved, spent and pending, over a table of each expense with its receipts expanded' },
+    { src: '/projects/citta/financial-model.webp', ratio: '1366 / 1043', span: 6, alt: 'The financial model: a Sankey diagram from hours to billing, then costs, salaries, contributions, expenses, taxes and reserves, with a sparkline for each line item' },
+    { src: '/projects/citta/scenarios.webp', ratio: '1366 / 983', span: 3, alt: 'Scenarios: estimated billable hours against baseline, average and ideal rises, from exchange rate, devaluation, inflation and margin' },
+    { src: '/projects/citta/availability.webp', ratio: '1366 / 863', span: 3, alt: 'Availability: one person’s billable, non-billable and uncovered hours by week, against the rise targets' },
+    { src: '/projects/citta/expenses.webp', ratio: '1366 / 1673', span: 4, start: 2, alt: 'Expenses: a bar of what has no proposal, what is approved, spent and remaining, over a table of each expense with its receipts expanded' },
   ],
   'gates-report': [
     { src: '/projects/gates-report/surveillance.webp', ratio: '2312 / 2107', span: 3, size: '2312x2107', alt: 'Surveillance cycle: data sources from health programs to the general population feed a surveillance database, which returns operational outputs through expert analysis, research and crowdsourcing' },

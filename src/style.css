@@ -10,24 +10,21 @@
   /* Two elevations: Material's level-1 shadow at half size for pictures and tags, and the full one for the menu. */
   --elevation-1: 0 0.03125rem 0.0625rem 0 rgb(0 0 0 / 0.3), 0 0.03125rem 0.09375rem 0.03125rem rgb(0 0 0 / 0.15);
   --elevation-2: 0 0.0625rem 0.125rem 0 rgb(0 0 0 / 0.3), 0 0.0625rem 0.1875rem 0.0625rem rgb(0 0 0 / 0.15);
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --paper-grain: var(--grain) 0 0 / 220px 220px fixed, var(--paper);
   --top: clamp(2.5rem, 8vh, 6rem); /* where project titles stick, and where their pictures start */
 }
 
 * { box-sizing: border-box; }
-html { background: var(--paper); }
+/* The paper, with its grain: a fine noise tile (fixed, so it doesn't crawl as the page scrolls), as
+   the page's background, so everything on the paper (text, pictures, cards) lies on top of it. */
+html { background: var(--paper-grain); }
 /* Pictures sliding in from the sides must never widen the page (on phones that lets the whole
    page pan sideways, and throws the zoom off centre). */
 html, body { overflow-x: clip; }
 body {
   margin: 0; color: var(--ink); font: 400 16px/1.5 var(--font);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-}
-/* Paper grain: a fine noise tile, multiplied so it only darkens a touch. Over the whole page, under the
-   menu, the progress bar and the zoom; the table brings it up over its own paper and text (but not the cards). */
-body::after, .cards::before {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 8000;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  background-size: 220px 220px; opacity: 0.22; mix-blend-mode: multiply;
 }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; } /* Archivo everywhere, form controls included */
@@ -37,7 +34,7 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
 
 /* ---------- intro: the table ---------- */
 .hero { height: 140vh; position: relative; } /* 40vh of scroll pushes the cards away, then the page moves on */
-.stage { position: sticky; top: 0; z-index: 8001; height: 100vh; height: 100svh; overflow: hidden; background: var(--paper); } /* over the page's grain (opaque, so it isn't doubled: it has its own, under the cards), under the menu */
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 
 .hairlines i { position: absolute; display: block; border: 0 solid var(--hair); }
 .hairlines .h { left: 0; right: 0; border-top-width: 1px; }
@@ -80,7 +77,6 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
 .bio p:last-child { margin-bottom: 0; }
 
 .cards { position: absolute; inset: 0; pointer-events: none; } /* the pointer reaches the headline through the gaps; the table listens on the stage */
-.cards::before { position: absolute; z-index: 0; } /* the table's grain: over the intro, under every card (they're z 1 and up) */
 .card {
   position: absolute; left: 0; top: 0; overflow: hidden;
   background: #fff; border-radius: 0.875rem; will-change: transform;
@@ -141,7 +137,7 @@ a:not([class]):focus-visible, .contact .big:focus-visible { outline-offset: 0.12
 .lift.is-open .lift-actions { translate: -50% 0; opacity: 1; transition-duration: 0.4s, 0.6s; transition-delay: 0.3s; }
 .lift.is-leaving { opacity: 0; transition: opacity 0.25s var(--ease); }
 .lift-go, .lift-close {
-  padding: 0.5rem 0.75rem; border: 0; border-radius: 999px; background: transparent;
+  padding: 0.5rem 0.75rem; border: 0; border-radius: 0.5rem; background: transparent; /* rounded like the zoom's buttons */
   font: 500 0.9375rem/1.25rem var(--font); letter-spacing: -0.01em; cursor: pointer;
 }
 .lift-go { color: var(--ink); }
@@ -559,7 +555,7 @@ html { scroll-behavior: smooth; }
 .shot-btn:focus-visible { outline: none; }
 /* While a picture is out, the lines between sections fade, leaving clear paper. */
 .project, .contact { transition: border-color 0.5s var(--ease); }
-.is-zooming .loose-band { background-color: var(--paper); border-top-color: transparent; } /* one clear paper behind the picture */
+.is-zooming .loose-band { background: var(--paper-grain); border-top-color: transparent; } /* one clear paper behind the picture */
 .gallery::before { transition: opacity 0.5s var(--ease); }
 .is-zooming .project, .is-zooming .loose, .is-zooming .contact { border-top-color: transparent; }
 .is-zooming .gallery::before { opacity: 0; }
@@ -586,7 +582,7 @@ html { scroll-behavior: smooth; }
 /* On a phone the picture fills nearly the whole screen: clear paper behind it instead of bits of
    the page peeking out. The bar stays the same as on a desktop, with the hint on a row of its own. */
 @media (max-width: 47.5rem) {
-  .zoom::before { content: ''; position: absolute; inset: 0; background: var(--paper); opacity: 0; transition: opacity 0.4s var(--ease); }
+  .zoom::before { content: ''; position: absolute; inset: 0; background: var(--paper-grain); opacity: 0; transition: opacity 0.4s var(--ease); }
   .zoom.is-open::before { opacity: 1; }
   .zoom-bar { flex-wrap: wrap; row-gap: 0.25rem; padding-inline: 0.5rem; } /* the buttons carry their own room around the icons */
 }

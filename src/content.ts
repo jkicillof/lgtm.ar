@@ -56,7 +56,7 @@ const CASES: [title: string, tags: Skill[], subtitle?: string][] = [
   ['Poirot', ['Logo', 'Data visualization', 'UI', 'Icons', 'Front-end development']],
   ['Gates report', ['Data visualization']],
   ['Userman', ['Logo', 'Illustration']],
-  ['Manas.tech internal tools', ['UI', 'Front-end development', 'Data visualization', 'Illustration']],
+  ['Manas.tech internal tools', ['UI', 'Front-end development', 'Data visualization']],
   ['Agendame', ['Logo']],
   ['InSTEDD platform', ['Data visualization', 'Logo', 'UI', 'Illustration', 'Front-end development']],
   ['Microtask platform', ['Illustration', 'Icons']],
